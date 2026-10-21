@@ -5,3 +5,7 @@ target/
 *.iml
 .vscode/
 .mvn/wrapper/maven-wrapper.jar
+results/diagnostics/
+results/k6/
+results/**/*-smoke/
+*.jfr

@@ -1,5 +1,8 @@
 server:
   port: ${SERVER_PORT:8080}
+  tomcat:
+    mbeanregistry:
+      enabled: true      # needed for Tomcat thread-pool metrics (tomcat.threads.*)
 
 spring:
   application:
@@ -21,10 +24,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, info, metrics
+        include: health, info, metrics, prometheus
   endpoint:
     health:
       show-components: always
+  metrics:
+    distribution:
+      # Server-side latency histograms, so percentiles can be computed over any window in Prometheus.
+      percentiles-histogram:
+        http.server.requests: true
+        hikaricp.connections: true   # acquire / usage (hold) time distributions
 
 app:
   admin:
