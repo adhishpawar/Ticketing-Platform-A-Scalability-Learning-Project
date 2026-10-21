@@ -25,3 +25,9 @@ management:
   endpoint:
     health:
       show-components: always
+
+app:
+  admin:
+    # Credentials for /api/admin/** (HTTP Basic). No defaults: supplied by the environment.
+    username: ${ADMIN_USERNAME}
+    password: ${ADMIN_PASSWORD}

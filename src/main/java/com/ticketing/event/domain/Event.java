@@ -3,6 +3,10 @@ package com.ticketing.event.domain;
 import java.time.Instant;
 import java.util.Objects;
 
+import com.ticketing.event.BookingClosedException;
+import com.ticketing.event.CapacityBelowBookedException;
+import com.ticketing.event.EventAlreadyStartedException;
+import com.ticketing.event.TicketsUnavailableException;
 import com.ticketing.shared.Money;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -61,6 +65,42 @@ public class Event {
         this.ticketsBooked = 0;
         this.createdAt = now;
         this.updatedAt = now;
+    }
+
+    /** Replaces the editable fields. Callers must hold the row lock (EventRepository#findByIdForUpdate). */
+    public void update(String name, String description, Instant startsAt, int capacity, Money ticketPrice, Instant now) {
+        if (hasStarted(now)) {
+            throw new EventAlreadyStartedException(id);
+        }
+        requirePositiveCapacity(capacity);
+        if (capacity < ticketsBooked) {
+            throw new CapacityBelowBookedException(capacity, ticketsBooked);
+        }
+        this.name = Objects.requireNonNull(name, "name");
+        this.description = description;
+        this.startsAt = Objects.requireNonNull(startsAt, "startsAt");
+        this.capacity = capacity;
+        this.ticketPrice = Objects.requireNonNull(ticketPrice, "ticketPrice");
+        this.updatedAt = now;
+    }
+
+    /** Takes {@code quantity} tickets. Callers must hold the row lock (EventRepository#findByIdForUpdate). */
+    public void reserve(int quantity, Instant now) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("quantity must be positive");
+        }
+        if (hasStarted(now)) {
+            throw new BookingClosedException(id);
+        }
+        if (quantity > ticketsAvailable()) {
+            throw new TicketsUnavailableException(quantity, ticketsAvailable());
+        }
+        this.ticketsBooked += quantity;
+        this.updatedAt = now;
+    }
+
+    public boolean isBookable(Instant now) {
+        return !hasStarted(now) && ticketsAvailable() > 0;
     }
 
     public int ticketsAvailable() {
