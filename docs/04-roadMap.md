@@ -38,7 +38,7 @@ Each arrow is a **requirement change**: a new business need, more data or more t
 
 ```mermaid
 flowchart TD
-    A[New requirement] --> B[Open Stage issue<br/>scope + acceptance criteria]
+    A[New requirement] --> B[Stage plan doc<br/>scope + acceptance criteria]
     B --> C[Design: domain, APIs, schema,<br/>transactions, assumption register]
     C --> D[Implement on feature branches<br/>one PR per unit of work]
     D --> E{mvnw verify green?<br/>tests incl. PostgreSQL ITs}
@@ -48,7 +48,7 @@ flowchart TD
     G --> H[Run load test<br/>3 repetitions, identical conditions]
     H --> I[Record baseline<br/>docs/stages/NN-*.md]
     I --> J{Healthy at this<br/>stage's workload?}
-    J -- yes --> K[Close Stage issue]
+    J -- yes --> K[Stage complete<br/>record in stage doc]
     K --> A
     J -- no --> L[Investigation loop<br/>see §3]
     L --> H
@@ -66,7 +66,7 @@ flowchart TD
     HY --> EX[Controlled experiment<br/>to confirm or reject]
     EX --> RC{Root cause<br/>proven?}
     RC -- no --> HY
-    RC -- yes --> PI[Open perf issue<br/>evidence + reproduction]
+    RC -- yes --> PI[Open issue<br/>evidence + reproduction]
     PI --> RT[Write automated reproduction<br/>failing test or load scenario]
     RT --> OP[Compare solution options<br/>pick lowest-level fix]
     OP --> FX[Fix PR: ONE controlled change]
@@ -75,7 +75,7 @@ flowchart TD
     BA -- no --> HY
     BA -- yes --> NB{New bottleneck<br/>appeared?}
     NB -- yes --> O
-    NB -- no --> DONE[Document result,<br/>close perf issue]
+    NB -- no --> DONE[Document result,<br/>close issue]
 ```
 
 Rules inside the loop:
@@ -228,18 +228,19 @@ Escalation: if the laptop can't produce a clean signal (for example, the load ge
 
 ## 7. GitHub workflow per stage
 
+Issues exist **only for real, observed problems**. A healthy stage has none.
+
 ```mermaid
 flowchart TD
-    SI[Stage issue] --> FI[Feature issues]
-    FI --> FB[feature/sN-* branches]
+    SP[Stage plan doc] --> FB[feature/sN-* branches]
     FB --> PR1[PRs: tests + docs<br/>merge commits, no squash]
     PR1 --> M[main]
     M --> LT[Load test + stage record]
-    LT -->|problem measured| PIss[perf issue<br/>evidence-first]
+    LT -->|real problem observed| PIss[Issue<br/>evidence-first]
     PIss --> PB[perf/N-* branch]
     PB --> PR2[Fix PR: one change<br/>+ before/after + regression test]
     PR2 --> M
-    LT -->|healthy| C[Close Stage issue]
+    LT -->|healthy, no issues| C[Stage complete]
 ```
 
 ---
