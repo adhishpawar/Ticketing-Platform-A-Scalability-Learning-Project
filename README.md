@@ -122,3 +122,4 @@ Payments, ticket holds, customer accounts, caching, Redis, Kafka, a load balance
 | `docs/01-evolution-proposal.md` | Domain choice and stage-by-stage evolution |
 | `docs/02-stage-1-plan.md` | Stage 1 design, acceptance criteria, commit plan |
 | `docs/03-development-workflow.md` | Branches, issues, PRs, stage lifecycle |
+| `docs/04-roadMap.md` | End-to-end roadmap with flowcharts |
