@@ -2,7 +2,7 @@
 
 A Java 21 + Spring Boot backend that **grows the way real products do**. Problems are allowed to emerge from changing requirements, data and traffic. None are planted. Each one is then measured, investigated and fixed with evidence.
 
-> **Status:** Stage 1 is planned (`docs/02-stage-1-plan.md`) and implementation hasn't started.
+> **Status:** Stage 1 is complete. The healthy baseline was measured on 2026-10-21; see the [Stage 1 performance report](docs/stages/01-baseline.md). Next: Stage 2 (multi-venue platform).
 
 ---
 
@@ -63,7 +63,7 @@ Every stage after Stage 1 is provisional. See `docs/01-evolution-proposal.md`.
 
 - **Admin:** create and update events (name, start time, capacity, price).
 - **Public:** list upcoming events, view an event and its remaining tickets, book 1–10 tickets (name and email), view a booking by its reference.
-- **Correctness from day one:** tickets sold can never exceed capacity, even under concurrent requests. Booking locks the event's row, and a database `CHECK` constraint is the backstop.
+- **Correctness from day one:** tickets sold can never exceed capacity, even under concurrent requests. Booking locks the event's row (`SELECT … FOR UPDATE`). The invariant `tickets_booked = Σ quantity` is verified by concurrency tests and after every load run.
 
 ### Architecture
 
@@ -108,11 +108,80 @@ All of these are assumptions, not capacity claims:
 - Dataset: about a year of operation, roughly 360 events and 46K bookings.
 - Each run: 2-minute warm-up, then 10 minutes of steady load, repeated 3 times.
 
+### Baseline result (MEASURED, 3 runs; [full report](docs/stages/01-baseline.md))
+
+| Throughput | Client p50 | Client p95 | Client p99 | Errors | Invariant violations | App CPU | Pool in use |
+|---|---|---|---|---|---|---|---|
+| 5.09–5.12 req/s (model: 5.00) | 4.5–4.7 ms | 8.9–10.2 ms | 12.5–15.6 ms | 0 | 0 | ≈ 2.5 % | ≈ 0.1 % |
+
+These numbers hold only for this workload, dataset and laptop (see the report's §11). They are a reference point, not a capacity claim.
+
 ### Not in Stage 1
 
 Payments, ticket holds, customer accounts, caching, Redis, Kafka, a load balancer, multiple instances and performance tuning. Each arrives only when a requirement or a measured problem needs it.
 
 ---
+
+## Running it
+
+Prerequisites: JDK 21, Docker Desktop, Git Bash (on Windows). On Windows, make sure `JAVA_HOME` points to JDK 21.
+
+```bash
+cp .env.example .env        # then set passwords; change host ports if they clash locally
+docker compose up -d postgres
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+- API: `http://localhost:${SERVER_PORT}`. Operational endpoints: `http://localhost:${MANAGEMENT_PORT}/actuator/health`.
+- Admin endpoints use HTTP Basic with `ADMIN_USERNAME` / `ADMIN_PASSWORD` from `.env`.
+
+```bash
+# create an event (admin)
+curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json' \
+  -d '{"name":"Jazz night","startsAt":"2027-01-15T20:00:00Z","capacity":200,"ticketPrice":{"amount":"18.00","currency":"EUR"}}' \
+  localhost:8080/api/admin/events
+# book (public)
+curl -H 'Content-Type: application/json' -d '{"customerName":"Ada","customerEmail":"ada@example.com","quantity":2}' \
+  localhost:8080/api/events/1/bookings
+```
+
+### Tests
+
+```bash
+./mvnw verify    # *Test: unit + module boundaries (no Docker); *IT: PostgreSQL 18.6 via Testcontainers
+```
+
+### Load test (Stage 1 baseline)
+
+```bash
+loadtest/run-stage1.sh           # full run: 2 min warm-up + 10 min steady, ~15 min
+loadtest/run-stage1.sh --smoke   # 2-minute harness check (numbers are not a baseline)
+```
+
+Each run writes `results/stage-1/<timestamp>-<commit>/`. That includes `summary.md`, the k6 summary, Prometheus-derived metrics, PostgreSQL statement statistics, the GC log, container samples and the invariant check.
+
+
+## Repository layout
+
+```
+├── src/main/java/com/ticketing/
+│   ├── event/        event module: root package = public contract (TicketInventory, EventCatalog, …)
+│   │   ├── api/  application/  domain/  infrastructure/   (internal)
+│   ├── booking/      booking module (api / application / domain / infrastructure)
+│   └── shared/       Money, PageResponse, ApiException, problem+json handler, security, clock
+├── src/main/resources/db/migration/   Flyway: V1 event, V2 booking
+├── src/test/java/…    *Test = unit + module boundaries · *IT = PostgreSQL via Testcontainers
+├── loadtest/
+│   ├── k6/stage1-baseline.js          workload model
+│   ├── data/                          reset, deterministic seed, invariant check (not Flyway)
+│   ├── sql/db-stats.sql               pg_stat_* collection
+│   ├── prometheus/prometheus.yml
+│   ├── run-stage1.sh                  one reproducible run
+│   └── summarize.py                   run summary + validity checks
+├── results/stage-1/<run>/             raw evidence for every baseline run
+├── compose.yaml · Dockerfile          PostgreSQL; load-test profile (app, Prometheus, k6)
+└── docs/                              design, plans, workflow, stage reports, report template
+```
 
 ## Documentation
 
@@ -122,4 +191,6 @@ Payments, ticket holds, customer accounts, caching, Redis, Kafka, a load balance
 | `docs/01-evolution-proposal.md` | Domain choice and stage-by-stage evolution |
 | `docs/02-stage-1-plan.md` | Stage 1 design, acceptance criteria, commit plan |
 | `docs/03-development-workflow.md` | Branches, issues, PRs, stage lifecycle |
+| `docs/stages/01-baseline.md` | Stage 1 performance & evaluation report |
+| `docs/templates/performance-report.md` | Report template used by every stage |
 | `docs/04-roadMap.md` | End-to-end roadmap with flowcharts |

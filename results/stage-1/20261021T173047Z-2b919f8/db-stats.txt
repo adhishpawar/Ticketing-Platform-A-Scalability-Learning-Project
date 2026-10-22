@@ -1,0 +1,27 @@
+== dataset
+ events | bookings | database_size 
+--------+----------+---------------
+    360 |    46935 | 17 MB
+
+== pg_stat_database
+ xact_commit | xact_rollback | deadlocks | blks_read | blks_hit | cache_hit_pct | temp_files | conflicts 
+-------------+---------------+-----------+-----------+----------+---------------+------------+-----------
+        5182 |             0 |         0 |         0 |   184089 |        100.00 |          0 |         0
+
+== pg_stat_statements (application statements, by total time)
+ calls | total_ms | mean_ms | max_ms | rows  |                                                                    query                                                                     
+-------+----------+---------+--------+-------+----------------------------------------------------------------------------------------------------------------------------------------------
+  2123 |    111.0 |   0.052 |  0.178 |  2123 | select count(*) from event e1_0 where e1_0.starts_at>$1
+  1486 |     72.9 |   0.049 |  0.268 | 29800 | select e1_0.id,e1_0.capacity,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.ticket_price_amount,e1_0.ticket_price_currency,e
+   305 |     48.5 |   0.159 |  1.162 |   305 | insert into booking (customer_name,customer_email,created_at,event_id,quantity,reference,unit_price_amount,unit_price_currency) values ($1,$
+   638 |     37.6 |   0.059 |  0.220 | 12820 | select e1_0.id,e1_0.capacity,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.ticket_price_amount,e1_0.ticket_price_currency,e
+  1113 |     34.2 |   0.031 |  0.148 |  1113 | select e1_0.id,e1_0.capacity,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.ticket_price_amount,e1_0.ticket_price_currency,e
+   305 |     16.9 |   0.056 |  0.146 |   305 | update event set capacity=$1,created_at=$2,description=$3,name=$4,starts_at=$5,ticket_price_amount=$6,ticket_price_currency=$7,tickets_booke
+   305 |     15.3 |   0.050 |  0.189 |   305 | select e1_0.id,e1_0.capacity,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.ticket_price_amount,e1_0.ticket_price_currency,e
+    71 |     12.1 |   0.171 |  0.424 |    71 | select b1_0.id,b1_0.customer_name,b1_0.customer_email,b1_0.created_at,b1_0.event_id,b1_0.quantity,b1_0.reference,b1_0.unit_price_amount,b1_0
+
+== pg_stat_statements totals
+ statement_calls | total_exec_ms 
+-----------------+---------------
+            6346 |         348.5
+

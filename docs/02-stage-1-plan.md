@@ -209,7 +209,11 @@ Unchanged from v0.1.
 2. The domain check runs in `Event.reserve()`.
 3. UPDATE `tickets_booked`, INSERT the booking, commit (which releases the lock).
 4. Admin updates take the same lock, so a capacity change can't interleave with a booking. That also prevents JPA's full-row UPDATE from overwriting a concurrent counter change (a lost update).
-5. `CHECK (tickets_booked <= capacity)` makes the database reject an oversell even if a future code path forgets the lock. In that case the error is a 5xx, which tests will catch, never a silent oversell.
+5. `CHECK (tickets_booked <= capacity)` makes the database reject any write that pushes the counter above capacity.
+
+> **Correction (2026-10-21, MEASURED RESULT from the test-sensitivity check, §9).** v0.2 claimed the CHECK would turn any missing-lock oversell into a 5xx. **That is false.** With the lock removed, concurrent transactions each read the same `tickets_booked`, add their quantity and write back. That is a *lost update*: the counter stays below capacity, so the CHECK never fires, while the booking table receives every row. 20 of 20 single-ticket bookings succeeded against capacity 5. So:
+> - **The row lock is the protection.** The CHECK only guards writes that set the counter too high directly.
+> - The invariant that actually detects oversells is `tickets_booked = Σ booking.quantity`. The concurrency ITs assert it, and `verify-invariants.sql` checks it after every load run (AC5).
 
 FACT (PostgreSQL docs, Explicit Locking): `FOR UPDATE` blocks other lockers and writers of that row until commit. It does not block plain `SELECT`s, so browsing never waits on a booking.
 
@@ -343,10 +347,11 @@ Real HTTP through Tomcat, a real Hikari pool and real PostgreSQL.
   - every failure is a 409
   - the counter invariant holds
 - **Admin update vs booking:** a capacity reduction runs concurrently with bookings and must never leave `tickets_booked > capacity`.
-- **Test-sensitivity check (needs your OK, decision G2):**
-  - A concurrency test that has never failed may be vacuous.
-  - Once, locally and **never committed**, I'd run the suite with the row lock removed and confirm the tests fail. They should, because the CHECK constraint turns oversells into 5xx and the counter assertions break.
-  - The result goes into the stage record, and the working tree is restored before any commit.
+- **Test-sensitivity check (done 2026-10-21; local, never committed):**
+  - A concurrency test that has never failed may be vacuous, so the suite was run once with the row lock replaced by a plain read.
+  - **MEASURED RESULT:** all 11 concurrency tests failed. For example, 20 of 20 bookings succeeded for capacity 5, and the capacity-race test ended with 20 booked against capacity 2.
+  - Failure mode: lost updates on the counter, not CHECK violations (see the correction in §6.1).
+  - The lock was restored before any commit, and the full suite passes with it.
 
 ## 10. Workload model and k6 scenario
 

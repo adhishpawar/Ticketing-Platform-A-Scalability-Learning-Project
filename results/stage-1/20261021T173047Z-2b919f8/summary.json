@@ -1,0 +1,147 @@
+{
+  "run": "20261021T173047Z-2b919f8",
+  "window_s": 580,
+  "client": {
+    "requests": 3094,
+    "measured_x_req_per_s": 5.118536825463634,
+    "predicted_x_req_per_s": 4.997377532433535,
+    "x_ratio": 1.0242445747281974,
+    "latency_ms": {
+      "avg": 5.247687510989005,
+      "med": 4.506498000000001,
+      "p(90)": 7.7621127,
+      "p(95)": 8.944599349999999,
+      "p(99)": 12.540291670000036,
+      "max": 166.74128,
+      "count": 3094
+    },
+    "failed_rate": 0,
+    "checks_rate": 1,
+    "booking_conflicts": 0,
+    "endpoints": {
+      "GET /api/events": {
+        "med": 4.8486885,
+        "p(90)": 7.0405525,
+        "p(95)": 7.996211,
+        "p(99)": 11.827228700000006,
+        "max": 166.74128,
+        "count": 1856,
+        "avg": 5.56701391325431,
+        "min": 3.200526
+      },
+      "GET /api/events/{id}": {
+        "min": 2.198397,
+        "med": 3.155505,
+        "p(90)": 4.5539914,
+        "p(95)": 5.079922399999999,
+        "p(99)": 7.223141599999999,
+        "max": 9.269744,
+        "count": 909,
+        "avg": 3.433308128712869
+      },
+      "POST /api/events/{id}/bookings": {
+        "count": 265,
+        "avg": 9.458620052830193,
+        "min": 6.484521,
+        "med": 8.392831,
+        "p(90)": 11.7708306,
+        "p(95)": 12.999529999999998,
+        "p(99)": 16.310765720000035,
+        "max": 137.966968
+      },
+      "GET /api/bookings/{reference}": {
+        "count": 64,
+        "avg": 4.321186453125,
+        "min": 3.146126,
+        "med": 4.077628000000001,
+        "p(90)": 5.3604269,
+        "p(95)": 6.387758399999999,
+        "p(99)": 8.522398149999999,
+        "max": 8.716498
+      }
+    }
+  },
+  "server": {
+    "requests_per_s": 5.118536825463634,
+    "p50_ms": 3.557370190039527,
+    "p95_ms": 8.047499090688383,
+    "p99_ms": 11.115868157586213,
+    "status_counts": {
+      "200": 2716.563849529279,
+      "201": 252.18750923962858
+    },
+    "process_cpu_avg_pct": 2.4416944497535455,
+    "process_cpu_max_pct": 12.063808574277168,
+    "heap_used_max_mb": 326.9761962890625,
+    "in_flight_avg": 0.02143371649775901,
+    "threads_live_max": 41.0,
+    "thread_states_max": {
+      "blocked": 0.0,
+      "new": 0.0,
+      "runnable": 11.0,
+      "terminated": 0.0,
+      "timed-waiting": 9.0,
+      "waiting": 22.0
+    },
+    "tomcat_busy_max": 1.0,
+    "tomcat_current_max": 10.0,
+    "hikari_active_avg": 0.02586206896551724,
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "hikari_acquire_mean_ms": 0.10143119520655945,
+    "hikari_acquire_p99_ms": 0.9947053231939164,
+    "hikari_acquire_max_ms": 6.554169,
+    "hikari_usage_mean_ms": 1.9731945758435823,
+    "hikari_usage_p99_ms": 7.601276408285707,
+    "hikari_usage_max_ms": 164.0,
+    "hikari_in_use_avg": 0.010882325829740386,
+    "hikari_timeouts": 0.0,
+    "gc_collector": "G1",
+    "gc_pause_count": 2,
+    "gc_pause_total_ms": 286.517,
+    "gc_pause_max_ms": 155.822,
+    "gc_full_count": 0
+  },
+  "containers": {
+    "29-k6-run-df8ebb096566": {
+      "avg_pct": 0.9609090909090908,
+      "max_pct": 2.61,
+      "mem_last": "29.81MiB",
+      "samples": 77
+    },
+    "29-app-1": {
+      "avg_pct": 4.0483116883116885,
+      "max_pct": 23.71,
+      "mem_last": "637.7MiB",
+      "samples": 77
+    },
+    "29-prometheus-1": {
+      "avg_pct": 0.28103896103896103,
+      "max_pct": 0.9,
+      "mem_last": "41.13MiB",
+      "samples": 77
+    },
+    "29-postgres-1": {
+      "avg_pct": 1.536883116883117,
+      "max_pct": 6.99,
+      "mem_last": "172.9MiB",
+      "samples": 77
+    }
+  },
+  "postgres_activity_max": {
+    "active": 0,
+    "idle": 10,
+    "idle_in_tx": 1,
+    "waiting_locks": 0,
+    "total": 10,
+    "samples": 103
+  },
+  "invariant_violations": 0,
+  "validity": {
+    "unexpected_statuses_zero": true,
+    "checks_all_passed": true,
+    "throughput_matches_model_within_10pct": true,
+    "k6_cpu_max_below_70pct_of_2_cpus": true,
+    "invariants_hold": true
+  }
+}

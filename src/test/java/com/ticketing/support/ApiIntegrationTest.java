@@ -46,7 +46,7 @@ public abstract class ApiIntegrationTest {
         }
     }
 
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private static final HttpClient HTTP = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
 
     @LocalServerPort
     protected int port;
@@ -58,7 +58,7 @@ public abstract class ApiIntegrationTest {
     protected JdbcTemplate jdbc;
 
     protected void deleteAllData() {
-        jdbc.execute("do $$ begin if to_regclass('booking') is not null then delete from booking; end if; end $$");
+        jdbc.update("delete from booking");
         jdbc.update("delete from event");
     }
 
