@@ -193,3 +193,4 @@ Each run writes `results/stage-1/<timestamp>-<commit>/`. That includes `summary.
 | `docs/03-development-workflow.md` | Branches, issues, PRs, stage lifecycle |
 | `docs/stages/01-baseline.md` | Stage 1 performance & evaluation report |
 | `docs/templates/performance-report.md` | Report template used by every stage |
+| `docs/04-roadMap.md` | End-to-end roadmap with flowcharts |
