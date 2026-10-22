@@ -14,7 +14,8 @@ RAMP_S=60 HOLD_S=60 STEADY_S=600
 if [[ "${1:-}" == "--smoke" ]]; then MODE=smoke RAMP_S=30 HOLD_S=30 STEADY_S=60; fi
 
 set -a; . ./.env; set +a
-RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)$( [[ $MODE == smoke ]] && echo -smoke )"
+SUFFIX=""; [[ $MODE == smoke ]] && SUFFIX="-smoke"
+RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)${SUFFIX}"
 OUT="results/stage-1/${RUN_ID}"
 mkdir -p "$OUT/diagnostics"
 export DIAGNOSTICS_DIR="./$OUT/diagnostics" K6_RESULTS_DIR="./$OUT"
