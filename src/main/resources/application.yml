@@ -1,0 +1,33 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: ticketing
+  datasource:
+    # No defaults on purpose: every real environment must supply these.
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    # Connections are held only inside service transactions, never during serialization.
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}   # operational endpoints are not served on the public API port
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-components: always
+
+app:
+  admin:
+    # Credentials for /api/admin/** (HTTP Basic). No defaults: supplied by the environment.
+    username: ${ADMIN_USERNAME}
+    password: ${ADMIN_PASSWORD}
