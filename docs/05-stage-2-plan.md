@@ -271,4 +271,4 @@ These are **detection criteria**, not success targets. Stage 2's success criteri
 | **S2-D5** | Knee criteria in §7.4 | Approve or adjust |
 | **S2-D6** | Step ladder 50 → 100 → 200 → 400 → 800 → … (capped by P0) | Approve |
 
-**STOP: awaiting approval.**
+**Status: all six decisions approved as recommended (2026-10-23).** Implementation has not started.
