@@ -2,7 +2,7 @@
 
 A Java 21 + Spring Boot backend that **grows the way real products do**. Problems are allowed to emerge from changing requirements, data and traffic. None are planted. Each one is then measured, investigated and fixed with evidence.
 
-> **Status:** Stage 1 is complete. The healthy baseline was measured on 2026-10-21; see the [Stage 1 performance report](docs/stages/01-baseline.md). Next: Stage 2 (multi-venue platform).
+> **Status:** Stage 1 is complete. The healthy baseline was measured on 2026-10-21; see the [Stage 1 performance report](docs/stages/01-baseline.md). Stage 2 (multi-venue platform) functionality is implemented; its measurements are in progress.
 
 ---
 
@@ -86,6 +86,42 @@ k6 (load tests) ──► Spring Boot app ──► PostgreSQL
 | GET | `/api/bookings/{reference}` | View a booking |
 | POST | `/api/admin/events` | Create event (admin) |
 | PUT | `/api/admin/events/{id}` | Update event (admin) |
+
+## Stage 2: Multi-venue platform
+
+### Requirement
+
+*"Other venues want to sell tickets through us. Customers should see where an event is, who is performing, and the ticket types (standing, seated, VIP) with their prices. Each venue wants a page listing its upcoming events."*
+
+### Scope
+
+- **Venues** (name, city), **performers**, and **price tiers** per event (1–5, each with its own price and capacity, one currency per event). An event has 1–10 performers in billing order.
+- **Listing** shows venue, city, performers, the lowest ("from") price and tickets available; **event detail** adds the tiers.
+- **Booking** is per tier. Inventory is locked per tier row, so tiers of one event don't wait for each other.
+- Stage 1 data is migrated: one "Original venue" and one "General admission" tier per event (migrations V3–V5).
+
+### APIs (changes from Stage 1)
+
+| Method | Path | Change |
+|---|---|---|
+| GET | `/api/events`, `/api/events/{id}` | Add `venue`, `performers`, `priceFrom`; detail adds `tiers`. The top-level `capacity` and `ticketPrice` are gone (they live on tiers) |
+| GET | `/api/venues` | New: venue list |
+| GET | `/api/venues/{id}/events` | New: a venue's upcoming events |
+| POST | `/api/events/{id}/bookings` | **Breaking:** body requires `tierId`; unknown tier is `404 TIER_NOT_FOUND` |
+| GET | `/api/bookings/{reference}` | Adds `tier` |
+| POST | `/api/admin/venues`, `/api/admin/performers` | New |
+| POST / PUT | `/api/admin/events[/{id}]` | Take `venueId`, `performerIds[]` (bill order) and `tiers[{id?, name, price, capacity}]`; on update a tier without an `id` is added, an omitted tier is removed only if nothing was sold from it |
+
+This is a breaking API change; the project is pre-1.0 with no external clients, so there is no versioning (decision S2-D3). Plan: [docs/05-stage-2-plan.md](docs/05-stage-2-plan.md).
+
+```bash
+# venue, performer, then an event with two tiers (admin)
+curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json' -d '{"name":"Blue Hall","city":"Leeds"}' localhost:8080/api/admin/venues
+curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json' -d '{"name":"The Band"}' localhost:8080/api/admin/performers
+curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json'   -d '{"name":"Jazz night","startsAt":"2027-01-15T20:00:00Z","venueId":1,"performerIds":[1],"tiers":[{"name":"Standing","price":{"amount":"18.00","currency":"EUR"},"capacity":200},{"name":"VIP","price":{"amount":"60.00","currency":"EUR"},"capacity":20}]}'   localhost:8080/api/admin/events
+# book a tier (public)
+curl -H 'Content-Type: application/json' -d '{"tierId":1,"customerName":"Ada","customerEmail":"ada@example.com","quantity":2}'   localhost:8080/api/events/1/bookings
+```
 
 ### Tech stack
 
