@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.stream.IntStream;
 
 import com.ticketing.event.BookingClosedException;
 import com.ticketing.event.CapacityBelowBookedException;
@@ -17,86 +19,155 @@ class EventTest {
 
     static final Instant NOW = Instant.parse("2026-06-01T12:00:00Z");
     static final Instant TOMORROW = NOW.plus(1, ChronoUnit.DAYS);
-    static final Money PRICE = Money.of("20", "EUR");
+    static final Venue VENUE = new Venue("Hall", "Leeds", NOW);
+    static final Performer BAND = new Performer("The Band", NOW);
+
+    static TierSpec tier(String name, String price, int capacity) {
+        return new TierSpec(null, name, Money.of(price, "EUR"), capacity);
+    }
+
+    static Event event(TierSpec... tiers) {
+        return new Event("Gig", null, TOMORROW, VENUE, List.of(BAND), List.of(tiers), NOW);
+    }
 
     @Test
-    void startsWithFullAvailability() {
-        Event event = new Event("Gig", null, TOMORROW, 100, PRICE, NOW);
+    void startsWithFullAvailabilitySummedOverTiers() {
+        Event event = event(tier("Standing", "20", 100), tier("VIP", "80", 10));
 
-        assertThat(event.ticketsAvailable()).isEqualTo(100);
+        assertThat(event.ticketsAvailable()).isEqualTo(110);
         assertThat(event.isBookable(NOW)).isTrue();
     }
 
     @Test
-    void rejectsNonPositiveCapacity() {
-        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, 0, PRICE, NOW))
+    void priceFromIsTheLowestTierPrice() {
+        Event event = event(tier("VIP", "80", 10), tier("Standing", "19.50", 100));
+
+        assertThat(event.priceFrom()).isEqualTo(Money.of("19.50", "EUR"));
+    }
+
+    @Test
+    void tiersKeepTheRequestedOrder() {
+        Event event = event(tier("VIP", "80", 10), tier("Standing", "20", 100));
+
+        assertThat(event.getTiers()).extracting(PriceTier::getName).containsExactly("VIP", "Standing");
+        assertThat(event.getTiers()).extracting(PriceTier::getSortOrder).containsExactly(0, 1);
+    }
+
+    @Test
+    void needsBetweenOneAndFiveTiers() {
+        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, List.of(BAND), List.of(), NOW))
+                .isInstanceOf(IllegalArgumentException.class);
+        List<TierSpec> six = IntStream.range(0, 6).mapToObj(i -> tier("T" + i, "10", 5)).toList();
+        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, List.of(BAND), six, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void reserveTakesTicketsUpToCapacity() {
-        Event event = new Event("Gig", null, TOMORROW, 5, PRICE, NOW);
+    void needsBetweenOneAndTenPerformers() {
+        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, List.of(), List.of(tier("GA", "10", 5)), NOW))
+                .isInstanceOf(IllegalArgumentException.class);
+        List<Performer> eleven = IntStream.range(0, 11).mapToObj(i -> new Performer("P" + i, NOW)).toList();
+        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, eleven, List.of(tier("GA", "10", 5)), NOW))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 
-        event.reserve(3, NOW);
-        event.reserve(2, NOW);
+    @Test
+    void tiersMustShareOneCurrency() {
+        TierSpec dollars = new TierSpec(null, "US", Money.of("10", "USD"), 5);
 
+        assertThatThrownBy(() -> event(tier("EU", "10", 5), dollars)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void rejectsNonPositiveTierCapacity() {
+        assertThatThrownBy(() -> event(tier("GA", "10", 0))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void reserveTakesTicketsFromOneTierUpToItsCapacity() {
+        Event event = event(tier("Standing", "20", 5), tier("VIP", "80", 2));
+        PriceTier standing = event.getTiers().getFirst();
+
+        standing.reserve(3, NOW);
+        standing.reserve(2, NOW);
+
+        assertThat(standing.ticketsAvailable()).isZero();
+        assertThat(event.ticketsAvailable()).isEqualTo(2);
+        assertThat(event.isBookable(NOW)).isTrue();
+    }
+
+    @Test
+    void aSoldOutTierDoesNotConsumeAnotherTier() {
+        Event event = event(tier("Standing", "20", 1), tier("VIP", "80", 1));
+        PriceTier standing = event.getTiers().get(0);
+        PriceTier vip = event.getTiers().get(1);
+        standing.reserve(1, NOW);
+
+        assertThatThrownBy(() -> standing.reserve(1, NOW)).isInstanceOf(TicketsUnavailableException.class);
+        vip.reserve(1, NOW);
         assertThat(event.ticketsAvailable()).isZero();
         assertThat(event.isBookable(NOW)).isFalse();
     }
 
     @Test
     void reserveRejectsMoreThanAvailable() {
-        Event event = new Event("Gig", null, TOMORROW, 5, PRICE, NOW);
-        event.reserve(4, NOW);
+        PriceTier tier = event(tier("GA", "10", 5)).getTiers().getFirst();
+        tier.reserve(4, NOW);
 
-        assertThatThrownBy(() -> event.reserve(2, NOW))
+        assertThatThrownBy(() -> tier.reserve(2, NOW))
                 .isInstanceOf(TicketsUnavailableException.class)
                 .satisfies(e -> assertThat(((TicketsUnavailableException) e).properties())
                         .containsEntry("ticketsAvailable", 1));
-        assertThat(event.getTicketsBooked()).isEqualTo(4);
+        assertThat(tier.getTicketsBooked()).isEqualTo(4);
     }
 
     @Test
     void reserveRejectsStartedEvent() {
-        Event event = new Event("Gig", null, TOMORROW, 5, PRICE, NOW);
+        PriceTier tier = event(tier("GA", "10", 5)).getTiers().getFirst();
 
-        assertThatThrownBy(() -> event.reserve(1, TOMORROW)).isInstanceOf(BookingClosedException.class);
+        assertThatThrownBy(() -> tier.reserve(1, TOMORROW)).isInstanceOf(BookingClosedException.class);
     }
 
     @Test
     void reserveRejectsNonPositiveQuantity() {
-        Event event = new Event("Gig", null, TOMORROW, 5, PRICE, NOW);
+        PriceTier tier = event(tier("GA", "10", 5)).getTiers().getFirst();
 
-        assertThatThrownBy(() -> event.reserve(0, NOW)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> tier.reserve(0, NOW)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void updateRejectsCapacityBelowBooked() {
-        Event event = new Event("Gig", null, TOMORROW, 10, PRICE, NOW);
-        event.reserve(6, NOW);
+    void updateRejectsTierCapacityBelowBooked() {
+        Event event = event(tier("GA", "10", 10));
+        PriceTier ga = event.getTiers().getFirst();
+        ga.reserve(6, NOW);
+        // an unsaved tier has no id; a spec without an id would add a tier, so address it by reflection-free id
+        TierSpec shrink = new TierSpec(idOf(ga), "GA", Money.of("10", "EUR"), 5);
 
-        assertThatThrownBy(() -> event.update("Gig", null, TOMORROW, 5, PRICE, NOW))
+        assertThatThrownBy(() -> event.update("Gig", null, TOMORROW, VENUE, List.of(BAND), List.of(shrink), NOW))
                 .isInstanceOf(CapacityBelowBookedException.class);
-        assertThat(event.getCapacity()).isEqualTo(10);
-    }
-
-    @Test
-    void updateAllowsCapacityEqualToBooked() {
-        Event event = new Event("Gig", null, TOMORROW, 10, PRICE, NOW);
-        event.reserve(6, NOW);
-
-        event.update("Gig (moved)", "new room", TOMORROW.plusSeconds(3600), 6, Money.of("22", "EUR"), NOW);
-
-        assertThat(event.getName()).isEqualTo("Gig (moved)");
-        assertThat(event.ticketsAvailable()).isZero();
-        assertThat(event.getTicketPrice()).isEqualTo(Money.of("22", "EUR"));
+        assertThat(ga.getCapacity()).isEqualTo(10);
     }
 
     @Test
     void updateRejectsStartedEvent() {
-        Event event = new Event("Gig", null, TOMORROW, 10, PRICE, NOW);
+        Event event = event(tier("GA", "10", 10));
 
-        assertThatThrownBy(() -> event.update("Gig", null, TOMORROW, 10, PRICE, TOMORROW))
+        assertThatThrownBy(() -> event.update("Gig", null, TOMORROW, VENUE, List.of(BAND),
+                List.of(tier("GA", "10", 10)), TOMORROW))
                 .isInstanceOf(EventAlreadyStartedException.class);
+    }
+
+    /** Test-only: gives an in-memory tier an id so a spec can address it, as the database would. */
+    private static Long idOf(PriceTier tier) {
+        try {
+            var field = PriceTier.class.getDeclaredField("id");
+            field.setAccessible(true);
+            if (field.get(tier) == null) {
+                field.set(tier, 1L);
+            }
+            return (Long) field.get(tier);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

@@ -32,41 +32,59 @@ class BookingRepositoryIT {
     JdbcTemplate jdbc;
 
     long eventId;
+    long tierId;
 
     @BeforeEach
     void setUp() {
         jdbc.update("delete from booking");
+        jdbc.update("delete from event_performer");
+        jdbc.update("delete from price_tier");
         jdbc.update("delete from event");
+        jdbc.update("delete from venue");
+        long venueId = jdbc.queryForObject(
+                "insert into venue (name, city, created_at) values ('v', 'c', now()) returning id", Long.class);
         eventId = jdbc.queryForObject("""
-                insert into event (name, starts_at, capacity, ticket_price_amount, ticket_price_currency, created_at, updated_at)
-                values ('e', now() + interval '1 day', 100, 10, 'EUR', now(), now()) returning id
-                """, Long.class);
+                insert into event (venue_id, name, starts_at, created_at, updated_at)
+                values (?, 'e', now() + interval '1 day', now(), now()) returning id
+                """, Long.class, venueId);
+        tierId = jdbc.queryForObject("""
+                insert into price_tier (event_id, name, price_amount, price_currency, capacity)
+                values (?, 'GA', 10, 'EUR', 100) returning id
+                """, Long.class, eventId);
     }
 
     @Test
     void persistsAndFindsByReference() {
-        bookings.saveAndFlush(booking("ABCDEFGH01", eventId, 3));
+        bookings.saveAndFlush(booking("ABCDEFGH01", eventId, tierId, 3));
 
         Booking found = bookings.findByReference("ABCDEFGH01").orElseThrow();
         assertThat(found.getEventId()).isEqualTo(eventId);
+        assertThat(found.getPriceTierId()).isEqualTo(tierId);
         assertThat(found.getContact()).isEqualTo(new CustomerContact("Ada", "ada@example.com"));
         assertThat(found.totalPrice()).isEqualTo(Money.of("37.50", "EUR"));
     }
 
     @Test
     void referenceIsUnique() {
-        bookings.saveAndFlush(booking("ABCDEFGH01", eventId, 1));
+        bookings.saveAndFlush(booking("ABCDEFGH01", eventId, tierId, 1));
 
-        assertThatThrownBy(() -> bookings.saveAndFlush(booking("ABCDEFGH01", eventId, 1)))
+        assertThatThrownBy(() -> bookings.saveAndFlush(booking("ABCDEFGH01", eventId, tierId, 1)))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("booking_reference_uk");
     }
 
     @Test
     void eventMustExist() {
-        assertThatThrownBy(() -> bookings.saveAndFlush(booking("ABCDEFGH02", 987654321L, 1)))
+        assertThatThrownBy(() -> bookings.saveAndFlush(booking("ABCDEFGH02", 987654321L, tierId, 1)))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .hasMessageContaining("booking_event_fk");
+    }
+
+    @Test
+    void tierMustExist() {
+        assertThatThrownBy(() -> bookings.saveAndFlush(booking("ABCDEFGH04", eventId, 987654321L, 1)))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("booking_price_tier_fk");
     }
 
     @Test
@@ -86,22 +104,22 @@ class BookingRepositoryIT {
     @Test
     void contactDetailsAreRequired() {
         assertThatThrownBy(() -> jdbc.update("""
-                insert into booking (reference, event_id, quantity, unit_price_amount, unit_price_currency, created_at)
-                values ('ABCDEFGH03', ?, 1, 1, 'EUR', now())
-                """, eventId))
+                insert into booking (reference, event_id, price_tier_id, quantity, unit_price_amount, unit_price_currency, created_at)
+                values ('ABCDEFGH03', ?, ?, 1, 1, 'EUR', now())
+                """, eventId, tierId))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     private void insertRaw(int quantity, String price) {
         jdbc.update("""
-                insert into booking (reference, event_id, customer_name, customer_email, quantity,
+                insert into booking (reference, event_id, price_tier_id, customer_name, customer_email, quantity,
                                      unit_price_amount, unit_price_currency, created_at)
-                values ('ABCDEFGH09', ?, 'x', 'x@example.com', ?, ?::numeric, 'EUR', now())
-                """, eventId, quantity, price);
+                values ('ABCDEFGH09', ?, ?, 'x', 'x@example.com', ?, ?::numeric, 'EUR', now())
+                """, eventId, tierId, quantity, price);
     }
 
-    private static Booking booking(String reference, long eventId, int quantity) {
-        return new Booking(reference, eventId, new CustomerContact("Ada", "ada@example.com"), quantity,
+    private static Booking booking(String reference, long eventId, long tierId, int quantity) {
+        return new Booking(reference, eventId, tierId, new CustomerContact("Ada", "ada@example.com"), quantity,
                 Money.of("12.50", "EUR"), NOW);
     }
 }

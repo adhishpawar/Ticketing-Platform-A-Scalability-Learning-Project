@@ -4,11 +4,13 @@ import java.time.Instant;
 
 import com.ticketing.booking.domain.Booking;
 import com.ticketing.event.EventSummary;
+import com.ticketing.event.TierSummary;
 import com.ticketing.shared.Money;
 
 public record BookingDetails(
         String reference,
         EventSummary event,
+        TierSummary tier,
         String customerName,
         String customerEmail,
         int quantity,
@@ -16,8 +18,8 @@ public record BookingDetails(
         Money totalPrice,
         Instant createdAt) {
 
-    static BookingDetails of(Booking booking, EventSummary event) {
-        return new BookingDetails(booking.getReference(), event, booking.getContact().name(),
+    static BookingDetails of(Booking booking, EventSummary event, TierSummary tier) {
+        return new BookingDetails(booking.getReference(), event, tier, booking.getContact().name(),
                 booking.getContact().email(), booking.getQuantity(), booking.getUnitPrice(), booking.totalPrice(),
                 booking.getCreatedAt());
     }
