@@ -25,15 +25,15 @@ public class BookingService {
     }
 
     /**
-     * Reserves tickets and records the booking in one transaction: lock event row, check and
+     * Reserves tickets and records the booking in one transaction: lock tier row, check and
      * update capacity, insert booking, commit. Each call creates a new booking; there is no
      * deduplication of repeated submissions in Stage 1 (docs/02-stage-1-plan.md §6.3).
      */
     @Transactional
-    public BookingDetails book(long eventId, CustomerContact contact, int quantity) {
-        TicketReservation reservation = inventory.reserve(eventId, quantity);
-        Booking booking = bookings.save(new Booking(BookingReference.generate(), eventId, contact, quantity,
+    public BookingDetails book(long eventId, long tierId, CustomerContact contact, int quantity) {
+        TicketReservation reservation = inventory.reserve(eventId, tierId, quantity);
+        Booking booking = bookings.save(new Booking(BookingReference.generate(), eventId, tierId, contact, quantity,
                 reservation.unitPrice(), clock.instant()));
-        return BookingDetails.of(booking, reservation.event());
+        return BookingDetails.of(booking, reservation.event(), reservation.tier());
     }
 }

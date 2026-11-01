@@ -24,7 +24,8 @@ public class BookingQueryService {
             throw new BookingNotFoundException();
         }
         return bookings.findByReference(reference)
-                .map(booking -> BookingDetails.of(booking, events.summary(booking.getEventId())))
+                .map(booking -> BookingDetails.of(booking, events.summary(booking.getEventId()),
+                        events.tier(booking.getPriceTierId())))
                 .orElseThrow(BookingNotFoundException::new);
     }
 }

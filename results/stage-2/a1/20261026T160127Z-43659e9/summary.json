@@ -1,0 +1,147 @@
+{
+  "run": "20261026T160127Z-43659e9",
+  "window_s": 580,
+  "client": {
+    "requests": 3075,
+    "measured_x_req_per_s": 5.061098414884848,
+    "predicted_x_req_per_s": 4.995028668343326,
+    "x_ratio": 1.0132271005690614,
+    "latency_ms": {
+      "avg": 9.952558807479678,
+      "med": 10.375211,
+      "p(90)": 14.6994708,
+      "p(95)": 16.9574214,
+      "p(99)": 23.384533579999882,
+      "max": 172.235888,
+      "count": 3075
+    },
+    "failed_rate": 0,
+    "checks_rate": 1,
+    "booking_conflicts": 0,
+    "endpoints": {
+      "GET /api/events": {
+        "count": 1844,
+        "avg": 12.762147426789625,
+        "min": 7.903249,
+        "med": 11.600947,
+        "p(90)": 16.1730385,
+        "p(95)": 18.485737349999997,
+        "p(99)": 26.168078609999977,
+        "max": 172.235888
+      },
+      "GET /api/events/{id}": {
+        "p(90)": 5.5720643999999995,
+        "p(95)": 6.290761999999997,
+        "p(99)": 9.863168400000022,
+        "max": 74.8153,
+        "count": 917,
+        "avg": 4.321875732824431,
+        "min": 2.65376,
+        "med": 4.008567
+      },
+      "POST /api/events/{id}/bookings": {
+        "med": 9.653704999999999,
+        "p(90)": 13.798255500000003,
+        "p(95)": 15.4272935,
+        "p(99)": 19.516641170000007,
+        "max": 147.833924,
+        "count": 252,
+        "avg": 10.795267857142859,
+        "min": 6.834376
+      },
+      "GET /api/bookings/{reference}": {
+        "p(99)": 25.43967699000002,
+        "max": 47.552751,
+        "count": 62,
+        "avg": 6.244369854838708,
+        "min": 3.302221,
+        "med": 5.1284485,
+        "p(90)": 7.857747499999999,
+        "p(95)": 9.989577099999998
+      }
+    }
+  },
+  "server": {
+    "requests_per_s": 5.061098414884848,
+    "p50_ms": 9.33821106151495,
+    "p95_ms": 15.493502327272735,
+    "p99_ms": 21.96791303521127,
+    "status_counts": {
+      "200": 2693.3391770758335,
+      "201": 242.09790355737826
+    },
+    "process_cpu_avg_pct": 2.9754796749601695,
+    "process_cpu_max_pct": 6.491885143570536,
+    "heap_used_max_mb": 326.4761962890625,
+    "in_flight_avg": 0.0445987289042635,
+    "threads_live_max": 41.0,
+    "thread_states_max": {
+      "blocked": 0.0,
+      "new": 0.0,
+      "runnable": 11.0,
+      "terminated": 0.0,
+      "timed-waiting": 9.0,
+      "waiting": 22.0
+    },
+    "tomcat_busy_max": 1.0,
+    "tomcat_current_max": 10.0,
+    "hikari_active_avg": 0.05172413793103448,
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "hikari_acquire_mean_ms": 0.20506104333970684,
+    "hikari_acquire_p99_ms": 0.9976300578034681,
+    "hikari_acquire_max_ms": 3.3842410000000003,
+    "hikari_usage_mean_ms": 6.154875717017208,
+    "hikari_usage_p99_ms": 17.20863010000004,
+    "hikari_usage_max_ms": 169.0,
+    "hikari_in_use_avg": 0.03359108411858623,
+    "hikari_timeouts": 0.0,
+    "gc_collector": "G1",
+    "gc_pause_count": 3,
+    "gc_pause_total_ms": 435.407,
+    "gc_pause_max_ms": 146.5,
+    "gc_full_count": 0
+  },
+  "containers": {
+    "29-k6-run-ccc828d3c8ca": {
+      "avg_pct": 1.3022972972972973,
+      "max_pct": 2.67,
+      "mem_last": "35.21MiB",
+      "samples": 74
+    },
+    "29-app-1": {
+      "avg_pct": 5.661621621621621,
+      "max_pct": 23.53,
+      "mem_last": "658.4MiB",
+      "samples": 74
+    },
+    "29-prometheus-1": {
+      "avg_pct": 0.2845945945945946,
+      "max_pct": 1.23,
+      "mem_last": "37.88MiB",
+      "samples": 74
+    },
+    "29-postgres-1": {
+      "avg_pct": 2.694594594594595,
+      "max_pct": 9.69,
+      "mem_last": "103MiB",
+      "samples": 74
+    }
+  },
+  "postgres_activity_max": {
+    "active": 0,
+    "idle": 10,
+    "idle_in_tx": 0,
+    "waiting_locks": 0,
+    "total": 10,
+    "samples": 102
+  },
+  "invariant_violations": 0,
+  "validity": {
+    "unexpected_statuses_zero": true,
+    "checks_all_passed": true,
+    "throughput_matches_model_within_10pct": true,
+    "k6_cpu_max_below_70pct_of_2_cpus": true,
+    "invariants_hold": true
+  }
+}

@@ -5,6 +5,8 @@
 #
 # Usage:  loadtest/run-stage1.sh            full baseline (2 min warm-up + 10 min steady)
 #         loadtest/run-stage1.sh --smoke    harness check (30 s + 30 s + 60 s); not a baseline
+# Stage 2 run A1 (Stage 1 workload on the Stage 2 code, dataset A):
+#         RESULTS_DIR=stage-2/a1 SEED_FILE=loadtest/data/seed-dataset-a.sql loadtest/run-stage1.sh
 set -euo pipefail
 export MSYS_NO_PATHCONV=1   # Git Bash on Windows: keep container paths untouched
 
@@ -16,7 +18,7 @@ if [[ "${1:-}" == "--smoke" ]]; then MODE=smoke RAMP_S=30 HOLD_S=30 STEADY_S=60;
 set -a; . ./.env; set +a
 SUFFIX=""; [[ $MODE == smoke ]] && SUFFIX="-smoke"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)${SUFFIX}"
-OUT="results/stage-1/${RUN_ID}"
+OUT="results/${RESULTS_DIR:-stage-1}/${RUN_ID}"
 mkdir -p "$OUT/diagnostics"
 export DIAGNOSTICS_DIR="./$OUT/diagnostics" K6_RESULTS_DIR="./$OUT"
 COMPOSE="docker compose --profile loadtest"
@@ -33,9 +35,9 @@ $COMPOSE up -d --wait postgres
 $COMPOSE up -d --wait --force-recreate app
 $COMPOSE up -d --wait prometheus
 
-log "resetting and seeding the Stage 1 dataset"
+log "resetting and seeding ${SEED_FILE:-loadtest/data/seed-stage1.sql}"
 $PSQL < loadtest/data/reset.sql
-$PSQL < loadtest/data/seed-stage1.sql
+$PSQL < "${SEED_FILE:-loadtest/data/seed-stage1.sql}"
 $PSQL -c "analyze"
 SEED_BOOKINGS=$($PSQL -At -c "select count(*) from booking")
 # Observability only (not application schema, so not a Flyway migration).

@@ -27,6 +27,7 @@ class BookingController {
     static final int MAX_TICKETS_PER_BOOKING = 10;
 
     record BookingRequest(
+            @NotNull Long tierId,
             @NotBlank @Size(max = 200) String customerName,
             @NotBlank @Email @Size(max = 254) String customerEmail,
             @NotNull @Min(1) @Max(MAX_TICKETS_PER_BOOKING) Integer quantity) {
@@ -43,7 +44,7 @@ class BookingController {
     /** Not idempotent: every accepted request creates a new booking (docs/02-stage-1-plan.md §6.3). */
     @PostMapping("/api/events/{eventId}/bookings")
     ResponseEntity<BookingDetails> book(@PathVariable long eventId, @Valid @RequestBody BookingRequest request) {
-        BookingDetails booking = bookings.book(eventId,
+        BookingDetails booking = bookings.book(eventId, request.tierId(),
                 new CustomerContact(request.customerName().strip(), request.customerEmail().strip()),
                 request.quantity());
         return ResponseEntity.created(URI.create("/api/bookings/" + booking.reference())).body(booking);

@@ -83,8 +83,16 @@ export function setup() {
     if (page + 1 >= body.page.totalPages) break;
   }
   if (ids.length === 0) throw new Error('setup: no upcoming events; was the dataset seeded?');
+  // Stage 2: booking needs a tierId. The listing does not carry tier ids, so read each event once
+  // here (setup requests are tagged "setup" and excluded from the analysis). Dataset A has one tier per event.
+  const tierIds = {};
+  for (const id of ids) {
+    const res = http.get(`${BASE_URL}/api/events/${id}`, { tags: { name: 'setup' } });
+    if (res.status !== 200) throw new Error(`setup: event ${id} failed with ${res.status}`);
+    tierIds[id] = res.json().tiers[0].id;
+  }
   if (SEED_BOOKINGS <= 0) throw new Error('setup: SEED_BOOKINGS must be set');
-  return { eventIds: ids };
+  return { eventIds: ids, tierIds };
 }
 
 // mulberry32: small deterministic PRNG.
@@ -134,6 +142,7 @@ const actions = {
     const id = data.eventIds[pickInt(data.eventIds.length)];
     const quantity = pickWeighted(QUANTITY_WEIGHTS, (q) => q[1])[0];
     const payload = JSON.stringify({
+      tierId: data.tierIds[id],
       customerName: `Load User ${exec.vu.idInTest}`,
       customerEmail: `load${exec.vu.idInTest}@example.com`,
       quantity,

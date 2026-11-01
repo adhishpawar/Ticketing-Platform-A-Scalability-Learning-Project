@@ -9,6 +9,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.ticketing.TestcontainersConfiguration;
@@ -37,7 +39,7 @@ public abstract class ApiIntegrationTest {
     public static final String ADMIN_USER = "admin";
     public static final String ADMIN_PASSWORD = "test-admin-password";
 
-    public record Response(int status, JsonNode body, Map<String, java.util.List<String>> headers) {
+    public record Response(int status, JsonNode body, Map<String, List<String>> headers) {
         public String header(String name) {
             return headers.entrySet().stream()
                     .filter(e -> e.getKey().equalsIgnoreCase(name))
@@ -59,7 +61,11 @@ public abstract class ApiIntegrationTest {
 
     protected void deleteAllData() {
         jdbc.update("delete from booking");
+        jdbc.update("delete from event_performer");
+        jdbc.update("delete from price_tier");
         jdbc.update("delete from event");
+        jdbc.update("delete from performer");
+        jdbc.update("delete from venue");
     }
 
     protected Response get(String path) {
@@ -78,7 +84,36 @@ public abstract class ApiIntegrationTest {
         return send(asAdmin(request(path).PUT(bodyOf(body)).header("Content-Type", "application/json")));
     }
 
-    /** Creates an event through the admin API and returns its id. */
+    /** Creates a venue through the admin API and returns its id. */
+    protected long createVenue(String name, String city) {
+        Response created = adminPost("/api/admin/venues", Map.of("name", name, "city", city));
+        if (created.status() != 201) {
+            throw new IllegalStateException("venue creation failed: " + created);
+        }
+        return created.body().get("id").asLong();
+    }
+
+    /** Creates a performer through the admin API and returns its id. */
+    protected long createPerformer(String name) {
+        Response created = adminPost("/api/admin/performers", Map.of("name", name));
+        if (created.status() != 201) {
+            throw new IllegalStateException("performer creation failed: " + created);
+        }
+        return created.body().get("id").asLong();
+    }
+
+    /** The venue and performer used by the one-tier helpers below; created on first use after a cleanup. */
+    protected long defaultVenueId() {
+        List<Long> ids = jdbc.queryForList("select id from venue order by id limit 1", Long.class);
+        return ids.isEmpty() ? createVenue("Test hall", "Testville") : ids.getFirst();
+    }
+
+    protected long defaultPerformerId() {
+        List<Long> ids = jdbc.queryForList("select id from performer order by id limit 1", Long.class);
+        return ids.isEmpty() ? createPerformer("Test band") : ids.getFirst();
+    }
+
+    /** Creates an event with one "General admission" tier at 25.00 EUR and returns the event id. */
     protected long createEvent(String name, Instant startsAt, int capacity) {
         Response created = adminPost("/api/admin/events", eventJson(name, startsAt, capacity, "25.00"));
         if (created.status() != 201) {
@@ -87,12 +122,34 @@ public abstract class ApiIntegrationTest {
         return created.body().get("id").asLong();
     }
 
-    protected static Map<String, Object> eventJson(String name, Instant startsAt, int capacity, String price) {
+    /** The id of the (only) tier of an event made with {@link #createEvent}. */
+    protected long tierIdOf(long eventId) {
+        return jdbc.queryForObject("select id from price_tier where event_id = ? order by sort_order limit 1",
+                Long.class, eventId);
+    }
+
+    protected Map<String, Object> eventJson(String name, Instant startsAt, int capacity, String price) {
+        return eventJson(name, startsAt, List.of(tierJson(null, "General admission", price, capacity)));
+    }
+
+    protected Map<String, Object> eventJson(String name, Instant startsAt, List<Map<String, Object>> tiers) {
         return Map.of(
                 "name", name,
                 "startsAt", startsAt.toString(),
-                "capacity", capacity,
-                "ticketPrice", Map.of("amount", price, "currency", "EUR"));
+                "venueId", defaultVenueId(),
+                "performerIds", List.of(defaultPerformerId()),
+                "tiers", tiers);
+    }
+
+    protected static Map<String, Object> tierJson(Long id, String name, String price, int capacity) {
+        Map<String, Object> tier = new HashMap<>();
+        if (id != null) {
+            tier.put("id", id);
+        }
+        tier.put("name", name);
+        tier.put("price", Map.of("amount", price, "currency", "EUR"));
+        tier.put("capacity", capacity);
+        return tier;
     }
 
     protected static Instant daysFromNow(int days) {

@@ -1,0 +1,147 @@
+{
+  "run": "20261026T162819Z-43659e9",
+  "window_s": 580,
+  "client": {
+    "requests": 3092,
+    "measured_x_req_per_s": 5.111526588112527,
+    "predicted_x_req_per_s": 4.99505718307402,
+    "x_ratio": 1.0233169312722123,
+    "latency_ms": {
+      "avg": 9.895416097994827,
+      "med": 10.465415,
+      "p(90)": 14.4606138,
+      "p(95)": 16.3266907,
+      "p(99)": 22.833428870000056,
+      "max": 204.068953,
+      "count": 3092
+    },
+    "failed_rate": 0,
+    "checks_rate": 1,
+    "booking_conflicts": 0,
+    "endpoints": {
+      "GET /api/events": {
+        "p(95)": 17.464779699999998,
+        "p(99)": 25.09191957999998,
+        "max": 204.068953,
+        "count": 1863,
+        "avg": 12.657072079978539,
+        "min": 7.545576,
+        "med": 11.592272,
+        "p(90)": 15.723903199999999
+      },
+      "GET /api/events/{id}": {
+        "max": 132.730729,
+        "count": 912,
+        "avg": 4.493852093201756,
+        "min": 2.748329,
+        "med": 4.020327,
+        "p(90)": 5.656203199999998,
+        "p(95)": 6.466468049999998,
+        "p(99)": 9.627233259999999
+      },
+      "POST /api/events/{id}/bookings": {
+        "med": 9.489889999999999,
+        "p(90)": 12.742784100000002,
+        "p(95)": 14.816907099999991,
+        "p(99)": 17.511149000000007,
+        "max": 23.42056,
+        "count": 258,
+        "avg": 10.174346313953482,
+        "min": 7.125207
+      },
+      "GET /api/bookings/{reference}": {
+        "p(90)": 6.3336624000000015,
+        "p(95)": 6.936042299999997,
+        "p(99)": 9.85628706,
+        "max": 10.12694,
+        "count": 59,
+        "avg": 4.968251389830508,
+        "min": 3.539501,
+        "med": 4.63677
+      }
+    }
+  },
+  "server": {
+    "requests_per_s": 5.111526588112527,
+    "p50_ms": 9.469078590304182,
+    "p95_ms": 15.07058875048077,
+    "p99_ms": 21.144669212500006,
+    "status_counts": {
+      "200": 2716.5355015435453,
+      "201": 248.14991956172005
+    },
+    "process_cpu_avg_pct": 3.0041178727679267,
+    "process_cpu_max_pct": 7.394454159380465,
+    "heap_used_max_mb": 328.3492736816406,
+    "in_flight_avg": 0.0449877652002261,
+    "threads_live_max": 41.0,
+    "thread_states_max": {
+      "blocked": 0.0,
+      "new": 0.0,
+      "runnable": 11.0,
+      "terminated": 0.0,
+      "timed-waiting": 9.0,
+      "waiting": 22.0
+    },
+    "tomcat_busy_max": 1.0,
+    "tomcat_current_max": 10.0,
+    "hikari_active_avg": 0.034482758620689655,
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "hikari_acquire_mean_ms": 0.11473540132617618,
+    "hikari_acquire_p99_ms": 0.9934505703422052,
+    "hikari_acquire_max_ms": 2.366752,
+    "hikari_usage_mean_ms": 6.176507736027786,
+    "hikari_usage_p99_ms": 16.124301432000014,
+    "hikari_usage_max_ms": 201.0,
+    "hikari_in_use_avg": 0.03402060959172138,
+    "hikari_timeouts": 0.0,
+    "gc_collector": "G1",
+    "gc_pause_count": 3,
+    "gc_pause_total_ms": 412.553,
+    "gc_pause_max_ms": 166.786,
+    "gc_full_count": 0
+  },
+  "containers": {
+    "29-k6-run-2c90804d6791": {
+      "avg_pct": 1.1501351351351352,
+      "max_pct": 2.12,
+      "mem_last": "32.19MiB",
+      "samples": 74
+    },
+    "29-app-1": {
+      "avg_pct": 5.264729729729729,
+      "max_pct": 19.82,
+      "mem_last": "660.9MiB",
+      "samples": 74
+    },
+    "29-prometheus-1": {
+      "avg_pct": 0.2712162162162162,
+      "max_pct": 0.85,
+      "mem_last": "39.75MiB",
+      "samples": 74
+    },
+    "29-postgres-1": {
+      "avg_pct": 2.5185135135135135,
+      "max_pct": 7.71,
+      "mem_last": "155.8MiB",
+      "samples": 74
+    }
+  },
+  "postgres_activity_max": {
+    "active": 0,
+    "idle": 10,
+    "idle_in_tx": 1,
+    "waiting_locks": 0,
+    "total": 10,
+    "samples": 102
+  },
+  "invariant_violations": 0,
+  "validity": {
+    "unexpected_statuses_zero": true,
+    "checks_all_passed": true,
+    "throughput_matches_model_within_10pct": true,
+    "k6_cpu_max_below_70pct_of_2_cpus": true,
+    "invariants_hold": true
+  }
+}
