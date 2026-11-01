@@ -1,2 +1,2 @@
 -- Empties all application tables before a run. Schema (Flyway) is untouched.
-truncate table booking, event restart identity cascade;
+truncate table booking, event_performer, price_tier, event, performer, venue restart identity cascade;
