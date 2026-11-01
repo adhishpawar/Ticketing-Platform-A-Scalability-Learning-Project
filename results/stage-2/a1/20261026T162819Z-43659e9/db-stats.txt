@@ -1,0 +1,31 @@
+== dataset
+ events | bookings | database_size 
+--------+----------+---------------
+    360 |    46928 | 18 MB
+
+== pg_stat_database
+ xact_commit | xact_rollback | deadlocks | blks_read | blks_hit | cache_hit_pct | temp_files | conflicts 
+-------------+---------------+-----------+-----------+----------+---------------+------------+-----------
+        5499 |             0 |         0 |         1 |   284116 |        100.00 |          0 |         0
+
+== pg_stat_statements (application statements, by total time)
+ calls | total_ms | mean_ms | max_ms | rows  |                                                                    query                                                                     
+-------+----------+---------+--------+-------+----------------------------------------------------------------------------------------------------------------------------------------------
+ 43963 |    615.9 |   0.014 |  0.264 | 43963 | select t1_0.event_id,t1_0.id,t1_0.capacity,t1_0.name,t1_0.price_amount,t1_0.price_currency,t1_0.sort_order,t1_0.tickets_booked from price_ti
+ 43963 |    229.2 |   0.005 |  0.133 |     0 | select p1_0.event_id,p1_0.performer_id,p1_0.billing_order from event_performer p1_0 where p1_0.event_id=$1 order by p1_0.billing_order
+  2129 |    108.2 |   0.051 |  0.267 |  2129 | select count(*) from event e1_0 where e1_0.starts_at>$1
+  1487 |     61.1 |   0.041 |  0.366 | 29820 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.starts_at>
+   298 |     60.3 |   0.202 |  1.589 |   298 | insert into booking (customer_name,customer_email,created_at,event_id,price_tier_id,quantity,reference,unit_price_amount,unit_price_currency
+  3353 |     46.1 |   0.014 |  0.193 |  3353 | select v1_0.id,v1_0.city,v1_0.created_at,v1_0.name from venue v1_0 where v1_0.id=$1
+  1587 |     41.3 |   0.026 |  0.135 |  1587 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.id=$1
+   643 |     30.1 |   0.047 |  0.311 | 12920 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.starts_at>
+   298 |     19.7 |   0.066 |  0.274 |   298 | update price_tier set capacity=$1,event_id=$2,name=$3,price_amount=$4,price_currency=$5,sort_order=$6,tickets_booked=$7 where id=$8
+   298 |     15.9 |   0.053 |  0.226 |   298 | select pt1_0.id,pt1_0.capacity,pt1_0.event_id,pt1_0.name,pt1_0.price_amount,pt1_0.price_currency,pt1_0.sort_order,pt1_0.tickets_booked from 
+    66 |      9.9 |   0.150 |  0.542 |    66 | select b1_0.id,b1_0.customer_name,b1_0.customer_email,b1_0.created_at,b1_0.event_id,b1_0.price_tier_id,b1_0.quantity,b1_0.reference,b1_0.uni
+    66 |      1.4 |   0.021 |  0.107 |    66 | select pt1_0.id,pt1_0.capacity,pt1_0.event_id,pt1_0.name,pt1_0.price_amount,pt1_0.price_currency,pt1_0.sort_order,pt1_0.tickets_booked from 
+
+== pg_stat_statements totals
+ statement_calls | total_exec_ms 
+-----------------+---------------
+           98151 |        1238.9
+
