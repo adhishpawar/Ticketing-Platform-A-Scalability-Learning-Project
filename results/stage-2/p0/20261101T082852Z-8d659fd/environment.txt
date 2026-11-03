@@ -1,0 +1,8 @@
+run_id: 20261101T082852Z-8d659fd
+git_commit: 8d659fdf404dfccf78da5be1f3cdfdc3dba0972a
+git_dirty: 12
+steps: 10,25,50,100,200,400,800 (each 30s, 5 s gap)
+docker: 27.4.0 vm_cpus=8 vm_mem_bytes=4107993088
+cpusets: k6=0,1 app=2,3 postgres=4,5
+k6_started_epoch: 1793521780
+step_seconds: 30

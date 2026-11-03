@@ -1,0 +1,37 @@
+== dataset
+ events | bookings | database_size 
+--------+----------+---------------
+  20000 |   940574 | 201 MB
+
+== pg_stat_database
+ xact_commit | xact_rollback | deadlocks | blks_read | blks_hit | cache_hit_pct | temp_files | conflicts 
+-------------+---------------+-----------+-----------+----------+---------------+------------+-----------
+       28998 |             0 |         0 |      1291 |  5300510 |         99.98 |          0 |         0
+
+== pg_stat_statements (application statements, by total time)
+ calls  | total_ms | mean_ms | max_ms |  rows  |                                                                    query                                                                     
+--------+----------+---------+--------+--------+----------------------------------------------------------------------------------------------------------------------------------------------
+ 743863 |  11962.6 |   0.016 | 33.405 | 743863 | select p1_0.id,p1_0.created_at,p1_0.name from performer p1_0 where p1_0.id=$1
+ 329063 |  10560.7 |   0.032 | 23.458 | 684251 | select t1_0.event_id,t1_0.id,t1_0.capacity,t1_0.name,t1_0.price_amount,t1_0.price_currency,t1_0.sort_order,t1_0.tickets_booked from price_ti
+ 262277 |   9205.1 |   0.035 | 29.298 | 262277 | select v1_0.id,v1_0.city,v1_0.created_at,v1_0.name from venue v1_0 where v1_0.id=$1
+  12503 |   8851.5 |   0.708 | 26.689 |  12503 | select count(*) from event e1_0 where e1_0.starts_at>$1
+ 329063 |   8346.4 |   0.025 | 15.273 | 743863 | select p1_0.event_id,p1_0.performer_id,p1_0.billing_order from event_performer p1_0 where p1_0.event_id=$1 order by p1_0.billing_order
+   2367 |    934.4 |   0.395 | 24.061 |   2367 | insert into booking (customer_name,customer_email,created_at,event_id,price_tier_id,quantity,reference,unit_price_amount,unit_price_currency
+    570 |    871.1 |   1.528 | 73.804 |    570 | select b1_0.id,b1_0.customer_name,b1_0.customer_email,b1_0.created_at,b1_0.event_id,b1_0.price_tier_id,b1_0.quantity,b1_0.reference,b1_0.uni
+  11430 |    618.6 |   0.054 | 11.995 |  11430 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.id=$1
+   2367 |    554.2 |   0.234 | 29.458 |   2367 | select pt1_0.id,pt1_0.capacity,pt1_0.event_id,pt1_0.name,pt1_0.price_amount,pt1_0.price_currency,pt1_0.sort_order,pt1_0.tickets_booked from 
+   8735 |    530.4 |   0.061 |  8.608 | 174700 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.starts_at>
+   2919 |    477.4 |   0.164 | 23.874 |  58380 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.venue_id=$
+   2367 |    445.4 |   0.188 | 26.211 |   2367 | update price_tier set capacity=$1,event_id=$2,name=$3,price_amount=$4,price_currency=$5,sort_order=$6,tickets_booked=$7 where id=$8
+    570 |    348.2 |   0.611 | 32.378 |    570 | select pt1_0.id,pt1_0.capacity,pt1_0.event_id,pt1_0.name,pt1_0.price_amount,pt1_0.price_currency,pt1_0.sort_order,pt1_0.tickets_booked from 
+   3768 |    309.6 |   0.082 | 12.575 |  75360 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.starts_at>
+   1217 |    241.6 |   0.199 |  5.586 |  12130 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.venue_id=$
+   3739 |    165.3 |   0.044 |  3.503 |   3739 | select count(*) from event e1_0 where e1_0.venue_id=$1 and e1_0.starts_at>$2
+   4136 |    158.1 |   0.038 |  3.209 |   4136 | select count(*) from venue v1_0 where v1_0.id=$1
+      1 |     78.4 |  78.409 | 78.409 |      1 | select json_build_object( $1, (select json_agg(json_build_object($2, e.id, $3, (select json_agg(t.id order by t.sort_order) from price_tier 
+
+== pg_stat_statements totals
+ statement_calls | total_exec_ms 
+-----------------+---------------
+         1720955 |       54658.9
+
