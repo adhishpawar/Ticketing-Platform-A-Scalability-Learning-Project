@@ -17,7 +17,7 @@ import { Counter } from 'k6/metrics';
 
 const BASE_URL = __ENV.BASE_URL || 'http://app:8080';
 const SEED_BOOKINGS = parseInt(__ENV.SEED_BOOKINGS || '0', 10);
-const VUS = 50;
+const VUS = parseInt(__ENV.VUS || '50', 10);
 const MEAN_THINK_SECONDS = 10;
 // Phase lengths in seconds. Defaults are the baseline; a smoke run overrides them.
 const RAMP_S = parseInt(__ENV.RAMP_S || '60', 10);

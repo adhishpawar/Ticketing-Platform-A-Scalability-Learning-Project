@@ -1,0 +1,15 @@
+# Diagnosis runs only (loadtest/run.sh --diagnostics, docs/05-stage-2-plan.md §7.5). Never active in a
+# measurement run: Hibernate statistics and logging change what is being measured.
+spring:
+  jpa:
+    properties:
+      hibernate:
+        # With statistics on, Hibernate logs one "Session Metrics" block per session, including
+        # "executing N JDBC statements": the statements-per-request evidence for an N+1.
+        generate_statistics: true
+
+logging:
+  level:
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: INFO
+    # The SQL itself. Heavy: set DIAG_SQL_LOG=DEBUG only for a short, deliberate window.
+    org.hibernate.SQL: ${DIAG_SQL_LOG:INFO}
