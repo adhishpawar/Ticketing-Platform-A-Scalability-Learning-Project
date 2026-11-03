@@ -1,0 +1,61 @@
+app-1  | [1.203s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+app-1  | [1.203s][info][jfr,startup] 
+app-1  | [1.203s][info][jfr,startup] Use jcmd 1 JFR.dump name=1 to copy recording data to file.
+app-1  | 
+app-1  |   .   ____          _            __ _ _
+app-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+app-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+app-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+app-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+app-1  |  =========|_|==============|___/=/_/_/_/
+app-1  | 
+app-1  |  :: Spring Boot ::                (v4.1.1)
+app-1  | 
+app-1  | 2026-11-01T13:52:13.476Z  INFO 1 --- [ticketing] [           main] com.ticketing.TicketingApplication       : Starting TicketingApplication v0.0.1-SNAPSHOT using Java 21.0.12.1 with PID 1 (/app/app.jar started by app in /app)
+app-1  | 2026-11-01T13:52:13.488Z  INFO 1 --- [ticketing] [           main] com.ticketing.TicketingApplication       : No active profile set, falling back to 1 default profile: "default"
+app-1  | 2026-11-01T13:52:16.261Z  INFO 1 --- [ticketing] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+app-1  | 2026-11-01T13:52:16.505Z  INFO 1 --- [ticketing] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 217 ms. Found 5 JPA repository interfaces.
+app-1  | 2026-11-01T13:52:18.936Z  INFO 1 --- [ticketing] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+app-1  | 2026-11-01T13:52:19.595Z  INFO 1 --- [ticketing] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+app-1  | 2026-11-01T13:52:19.596Z  INFO 1 --- [ticketing] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+app-1  | 2026-11-01T13:52:19.713Z  INFO 1 --- [ticketing] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 5958 ms
+app-1  | 2026-11-01T13:52:20.622Z  INFO 1 --- [ticketing] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+app-1  | 2026-11-01T13:52:21.076Z  INFO 1 --- [ticketing] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@72ceafeb
+app-1  | 2026-11-01T13:52:21.080Z  INFO 1 --- [ticketing] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+app-1  | 2026-11-01T13:52:21.266Z  INFO 1 --- [ticketing] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://postgres:5432/ticketing (PostgreSQL 18.6)
+app-1  | 2026-11-01T13:52:21.662Z  INFO 1 --- [ticketing] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.149s)
+app-1  | 2026-11-01T13:52:21.718Z  INFO 1 --- [ticketing] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 5
+app-1  | 2026-11-01T13:52:21.727Z  INFO 1 --- [ticketing] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+app-1  | 2026-11-01T13:52:22.093Z  INFO 1 --- [ticketing] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+app-1  | 2026-11-01T13:52:22.240Z  INFO 1 --- [ticketing] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+app-1  | 2026-11-01T13:52:23.336Z  INFO 1 --- [ticketing] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+app-1  | 2026-11-01T13:52:23.606Z  INFO 1 --- [ticketing] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+app-1  | 	Database JDBC URL [jdbc:postgresql://postgres:5432/ticketing]
+app-1  | 	Database driver: PostgreSQL JDBC Driver
+app-1  | 	Database dialect: PostgreSQLDialect
+app-1  | 	Database version: 18.6
+app-1  | 	Default catalog/schema: ticketing/public
+app-1  | 	Autocommit mode: undefined/unknown
+app-1  | 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+app-1  | 	JDBC fetch size: none
+app-1  | 	Pool: DataSourceConnectionProvider
+app-1  | 	Minimum pool size: undefined/unknown
+app-1  | 	Maximum pool size: undefined/unknown
+app-1  | 2026-11-01T13:52:26.559Z  INFO 1 --- [ticketing] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+app-1  | 2026-11-01T13:52:26.653Z  INFO 1 --- [ticketing] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+app-1  | 2026-11-01T13:52:26.824Z  INFO 1 --- [ticketing] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+app-1  | 2026-11-01T13:52:29.964Z  INFO 1 --- [ticketing] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name adminUsers
+app-1  | 2026-11-01T13:52:32.235Z  INFO 1 --- [ticketing] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+app-1  | 2026-11-01T13:52:32.441Z  INFO 1 --- [ticketing] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+app-1  | 2026-11-01T13:52:32.446Z  INFO 1 --- [ticketing] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+app-1  | 2026-11-01T13:52:32.447Z  INFO 1 --- [ticketing] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+app-1  | 2026-11-01T13:52:32.455Z  INFO 1 --- [ticketing] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 213 ms
+app-1  | 2026-11-01T13:52:32.533Z  INFO 1 --- [ticketing] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 4 endpoints beneath base path '/actuator'
+app-1  | 2026-11-01T13:52:32.695Z  INFO 1 --- [ticketing] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+app-1  | 2026-11-01T13:52:32.711Z  INFO 1 --- [ticketing] [           main] com.ticketing.TicketingApplication       : Started TicketingApplication in 21.513 seconds (process running for 24.385)
+app-1  | 2026-11-01T13:52:33.839Z  INFO 1 --- [ticketing] [nio-8081-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServletRegistration'
+app-1  | 2026-11-01T13:52:33.839Z  INFO 1 --- [ticketing] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServletRegistration'
+app-1  | 2026-11-01T13:52:33.841Z  INFO 1 --- [ticketing] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+app-1  | 2026-11-01T13:53:34.397Z  INFO 1 --- [ticketing] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+app-1  | 2026-11-01T13:53:34.403Z  INFO 1 --- [ticketing] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+app-1  | 2026-11-01T13:53:34.442Z  INFO 1 --- [ticketing] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 38 ms

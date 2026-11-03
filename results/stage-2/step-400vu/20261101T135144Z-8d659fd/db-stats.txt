@@ -1,0 +1,37 @@
+== dataset
+ events | bookings | database_size 
+--------+----------+---------------
+  20000 |   939440 | 201 MB
+
+== pg_stat_database
+ xact_commit | xact_rollback | deadlocks | blks_read | blks_hit | cache_hit_pct | temp_files | conflicts 
+-------------+---------------+-----------+-----------+----------+---------------+------------+-----------
+       16029 |             0 |         0 |       981 |  2711638 |         99.96 |          0 |         0
+
+== pg_stat_statements (application statements, by total time)
+ calls  | total_ms | mean_ms | max_ms  |  rows  |                                                                    query                                                                     
+--------+----------+---------+---------+--------+----------------------------------------------------------------------------------------------------------------------------------------------
+ 374726 |   6156.9 |   0.016 |  24.729 | 374726 | select p1_0.id,p1_0.created_at,p1_0.name from performer p1_0 where p1_0.id=$1
+ 165238 |   5605.6 |   0.034 |  32.350 | 343857 | select t1_0.event_id,t1_0.id,t1_0.capacity,t1_0.name,t1_0.price_amount,t1_0.price_currency,t1_0.sort_order,t1_0.tickets_booked from price_ti
+ 165238 |   4496.5 |   0.027 |  24.670 | 374726 | select p1_0.event_id,p1_0.performer_id,p1_0.billing_order from event_performer p1_0 where p1_0.event_id=$1 order by p1_0.billing_order
+ 131886 |   4340.3 |   0.033 |  17.263 | 131886 | select v1_0.id,v1_0.city,v1_0.created_at,v1_0.name from venue v1_0 where v1_0.id=$1
+   6285 |   3997.6 |   0.636 |  15.563 |   6285 | select count(*) from event e1_0 where e1_0.starts_at>$1
+    302 |    718.5 |   2.379 | 251.570 |    302 | select b1_0.id,b1_0.customer_name,b1_0.customer_email,b1_0.created_at,b1_0.event_id,b1_0.price_tier_id,b1_0.quantity,b1_0.reference,b1_0.uni
+   1233 |    592.8 |   0.481 |  16.557 |   1233 | insert into booking (customer_name,customer_email,created_at,event_id,price_tier_id,quantity,reference,unit_price_amount,unit_price_currency
+   1233 |    545.6 |   0.442 | 115.129 |   1233 | select pt1_0.id,pt1_0.capacity,pt1_0.event_id,pt1_0.name,pt1_0.price_amount,pt1_0.price_currency,pt1_0.sort_order,pt1_0.tickets_booked from 
+   1451 |    435.8 |   0.300 |  68.395 |  29020 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.venue_id=$
+   5863 |    429.5 |   0.073 |  16.830 |   5863 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.id=$1
+   4385 |    325.3 |   0.074 |  31.361 |  87700 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.starts_at>
+   1233 |    240.1 |   0.195 |  32.711 |   1233 | update price_tier set capacity=$1,event_id=$2,name=$3,price_amount=$4,price_currency=$5,sort_order=$6,tickets_booked=$7 where id=$8
+    619 |    219.9 |   0.355 |  48.627 |   6190 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.venue_id=$
+   1900 |    146.6 |   0.077 |   4.935 |  38000 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.starts_at>
+    302 |    143.5 |   0.475 |   7.982 |    302 | select pt1_0.id,pt1_0.capacity,pt1_0.event_id,pt1_0.name,pt1_0.price_amount,pt1_0.price_currency,pt1_0.sort_order,pt1_0.tickets_booked from 
+   1875 |     94.5 |   0.050 |   6.285 |   1875 | select count(*) from event e1_0 where e1_0.venue_id=$1 and e1_0.starts_at>$2
+   2070 |     94.2 |   0.046 |   9.770 |   2070 | select count(*) from venue v1_0 where v1_0.id=$1
+      1 |     51.2 |  51.155 |  51.155 |      1 | select json_build_object( $1, (select json_agg(json_build_object($2, e.id, $3, (select json_agg(t.id order by t.sort_order) from price_tier 
+
+== pg_stat_statements totals
+ statement_calls | total_exec_ms 
+-----------------+---------------
+          865840 |       28634.4
+

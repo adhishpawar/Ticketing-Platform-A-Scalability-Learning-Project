@@ -1,0 +1,37 @@
+== dataset
+ events | bookings | database_size 
+--------+----------+---------------
+  20000 |   938497 | 201 MB
+
+== pg_stat_database
+ xact_commit | xact_rollback | deadlocks | blks_read | blks_hit | cache_hit_pct | temp_files | conflicts 
+-------------+---------------+-----------+-----------+----------+---------------+------------+-----------
+        5082 |             0 |         0 |       748 |   729258 |         99.90 |          0 |         0
+
+== pg_stat_statements (application statements, by total time)
+ calls | total_ms | mean_ms |  max_ms  | rows  |                                                                    query                                                                     
+-------+----------+---------+----------+-------+----------------------------------------------------------------------------------------------------------------------------------------------
+ 40828 |   5974.4 |   0.146 | 1071.229 | 84946 | select t1_0.event_id,t1_0.id,t1_0.capacity,t1_0.name,t1_0.price_amount,t1_0.price_currency,t1_0.sort_order,t1_0.tickets_booked from price_ti
+ 40828 |   4351.0 |   0.107 |  190.647 | 92363 | select p1_0.event_id,p1_0.performer_id,p1_0.billing_order from event_performer p1_0 where p1_0.event_id=$1 order by p1_0.billing_order
+ 92363 |   2828.3 |   0.031 |  431.727 | 92363 | select p1_0.id,p1_0.created_at,p1_0.name from performer p1_0 where p1_0.id=$1
+ 32804 |   1412.0 |   0.043 |  150.124 | 32804 | select v1_0.id,v1_0.city,v1_0.created_at,v1_0.name from venue v1_0 where v1_0.id=$1
+  1391 |   1067.0 |   0.767 |  250.502 |  1391 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.id=$1
+  1567 |   1020.3 |   0.651 |   18.820 |  1567 | select count(*) from event e1_0 where e1_0.starts_at>$1
+   290 |    515.7 |   1.778 |   47.331 |   290 | insert into booking (customer_name,customer_email,created_at,event_id,price_tier_id,quantity,reference,unit_price_amount,unit_price_currency
+   290 |    495.4 |   1.708 |  179.007 |   290 | select pt1_0.id,pt1_0.capacity,pt1_0.event_id,pt1_0.name,pt1_0.price_amount,pt1_0.price_currency,pt1_0.sort_order,pt1_0.tickets_booked from 
+   350 |    398.4 |   1.138 |   49.216 |  7000 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.venue_id=$
+   290 |    311.2 |   1.073 |   63.034 |   290 | update price_tier set capacity=$1,event_id=$2,name=$3,price_amount=$4,price_currency=$5,sort_order=$6,tickets_booked=$7 where id=$8
+   146 |    255.2 |   1.748 |   64.677 |  1470 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.venue_id=$
+    83 |    191.1 |   2.303 |   46.529 |    83 | select b1_0.id,b1_0.customer_name,b1_0.customer_email,b1_0.created_at,b1_0.event_id,b1_0.price_tier_id,b1_0.quantity,b1_0.reference,b1_0.uni
+  1106 |    142.7 |   0.129 |   31.084 | 22120 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.starts_at>
+    83 |    142.0 |   1.711 |   58.572 |    83 | select pt1_0.id,pt1_0.capacity,pt1_0.event_id,pt1_0.name,pt1_0.price_amount,pt1_0.price_currency,pt1_0.sort_order,pt1_0.tickets_booked from 
+     1 |     47.5 |  47.545 |   47.545 |     1 | select json_build_object( $1, (select json_agg(json_build_object($2, e.id, $3, (select json_agg(t.id order by t.sort_order) from price_tier 
+   461 |     39.0 |   0.085 |    1.412 |  9220 | select e1_0.id,e1_0.created_at,e1_0.description,e1_0.name,e1_0.starts_at,e1_0.updated_at,e1_0.venue_id from event e1_0 where e1_0.starts_at>
+   496 |     35.2 |   0.071 |    6.333 |   496 | select count(*) from venue v1_0 where v1_0.id=$1
+   451 |     21.9 |   0.049 |    0.622 |   451 | select count(*) from event e1_0 where e1_0.venue_id=$1 and e1_0.starts_at>$2
+
+== pg_stat_statements totals
+ statement_calls | total_exec_ms 
+-----------------+---------------
+          213828 |       19248.3
+

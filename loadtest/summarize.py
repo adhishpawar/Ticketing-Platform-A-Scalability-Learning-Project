@@ -11,15 +11,13 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-VUS = 50
 MEAN_THINK_S = 10.0
-ENDPOINTS = ["GET /api/events", "GET /api/events/{id}", "POST /api/events/{id}/bookings",
-             "GET /api/bookings/{reference}"]
 
 out, t_from, t_to, prom = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 window = t_to - t_from
 env = dict(line.split(": ", 1) for line in (out / "environment.txt").read_text().splitlines() if ": " in line)
 steady_s = int(env["workload"].split("steady_s=")[1])
+VUS = int(env["workload"].split("vus=")[1].split()[0])
 
 
 def prom_query(expr):
@@ -89,6 +87,9 @@ server["gc_pause_max_ms"] = max((p for _, p in gc_pauses), default=0.0)
 server["gc_full_count"] = sum(1 for kind, _ in gc_pauses if "Full" in kind)
 
 k6 = json.loads((out / "k6-summary.json").read_text())["metrics"]
+# Endpoints are whatever the scenario tagged (setup traffic excluded), in a stable order.
+ENDPOINTS = sorted({m.group(1) for key in k6
+                    if (m := re.fullmatch(r"http_req_duration\{scenario:steady,name:(.+)\}", key)) and m.group(1) != "setup"})
 
 
 def k6_values(name):

@@ -1,5 +1,5 @@
 # Local development: `docker compose up -d postgres`
-# Load-test runs:    `loadtest/run-stage1.sh` (uses the "loadtest" profile)
+# Load-test runs:    `loadtest/run.sh` (uses the "loadtest" profile)
 #
 # CPU sets keep the load generator, the application, the database and monitoring on disjoint
 # CPUs of the Docker VM, so they do not compete with each other (docs/02-stage-1-plan.md §8).
@@ -38,6 +38,8 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       SERVER_PORT: "8080"
       MANAGEMENT_PORT: "8081"
+      # Run D only (loadtest/run.sh --diagnostics): enables application-diagnostics.yml.
+      SPRING_PROFILES_ACTIVE: ${APP_PROFILES:-}
       # Fixed heap, explicit G1 (with a 1 GB limit the JVM's ergonomics would otherwise pick
       # SerialGC; it only selects G1 on >= 2 CPUs and >= 1792 MB), UTC, GC log and a
       # default-profile JFR recording (written on exit).
@@ -45,7 +47,7 @@ services:
         -Xms512m -Xmx512m -XX:+UseG1GC
         -Duser.timezone=UTC
         -Xlog:gc*:file=/diagnostics/gc.log:time,uptime,level,tags
-        -XX:StartFlightRecording=filename=/diagnostics/recording.jfr,settings=default,dumponexit=true
+        -XX:StartFlightRecording=filename=/diagnostics/recording.jfr,settings=${JFR_SETTINGS:-default},dumponexit=true
     volumes:
       - ${DIAGNOSTICS_DIR:-./results/diagnostics}:/diagnostics
     cpuset: "2,3"
@@ -73,7 +75,7 @@ services:
       - ./loadtest/k6:/scripts:ro
       - ${K6_RESULTS_DIR:-./results/k6}:/results
     cpuset: "0,1"
-    mem_limit: 256m
+    mem_limit: ${K6_MEM:-256m}
 
 volumes:
   pgdata:

@@ -1,0 +1,1 @@
+k6 finished: 3058 steady-state requests
