@@ -88,30 +88,6 @@ class EventRepositoryIT {
     }
 
     @Test
-    void listsOnlyUpcomingEventsSoonestFirst() {
-        events.save(event("past", NOW.minus(1, ChronoUnit.DAYS), 100));
-        events.save(event("later", NOW.plus(10, ChronoUnit.DAYS), 100));
-        events.save(event("sooner", NOW.plus(2, ChronoUnit.DAYS), 100));
-
-        var page = events.findByStartsAtAfterOrderByStartsAtAsc(NOW, PageRequest.of(0, 20));
-
-        assertThat(page.getContent()).extracting(Event::getName).containsExactly("sooner", "later");
-        assertThat(page.getTotalElements()).isEqualTo(2);
-    }
-
-    @Test
-    void listsAVenuesUpcomingEventsOnly() {
-        Venue other = venues.save(new Venue("Arena", "Bristol", NOW));
-        events.save(event("here", NOW.plus(2, ChronoUnit.DAYS), 100));
-        events.save(new Event("elsewhere", null, NOW.plus(2, ChronoUnit.DAYS), other, List.of(headliner),
-                List.of(new TierSpec(null, "GA", Money.of("10", "EUR"), 50)), NOW));
-
-        var page = events.findByVenueIdAndStartsAtAfterOrderByStartsAtAsc(venue.getId(), NOW, PageRequest.of(0, 20));
-
-        assertThat(page.getContent()).extracting(Event::getName).containsExactly("here");
-    }
-
-    @Test
     void upcomingWithVenueListsSoonestFirstWithTheVenueAlreadyLoaded() {
         events.save(event("past", NOW.minus(1, ChronoUnit.DAYS), 100));
         events.save(event("later", NOW.plus(10, ChronoUnit.DAYS), 100));

@@ -10,10 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
 
-    Page<Event> findByStartsAtAfterOrderByStartsAtAsc(Instant now, Pageable pageable);
-
-    Page<Event> findByVenueIdAndStartsAtAfterOrderByStartsAtAsc(Long venueId, Instant now, Pageable pageable);
-
     /**
      * Upcoming events, soonest first, each with its venue loaded in the same statement. Fetching the
      * to-one venue does not disturb paging (a collection fetch would). The count query is explicit
