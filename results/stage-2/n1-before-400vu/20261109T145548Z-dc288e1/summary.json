@@ -1,0 +1,157 @@
+{
+  "run": "20261109T145548Z-dc288e1",
+  "window_s": 280,
+  "client": {
+    "requests": 12346,
+    "measured_x_req_per_s": 39.78930366899723,
+    "predicted_x_req_per_s": 39.803735936774814,
+    "x_ratio": 0.9996374142417056,
+    "latency_ms": {
+      "avg": 49.30795027304373,
+      "med": 21.623698,
+      "p(90)": 57.933966,
+      "p(95)": 103.53512725,
+      "p(99)": 991.7810408499927,
+      "max": 4653.804388,
+      "count": 12346
+    },
+    "failed_rate": 0,
+    "checks_rate": 1,
+    "booking_conflicts": 0,
+    "endpoints": {
+      "GET /api/bookings/{reference}": {
+        "min": 3.58496,
+        "med": 7.121098,
+        "p(90)": 20.683952700000006,
+        "p(95)": 61.37246854999991,
+        "p(99)": 1168.4883754599937,
+        "max": 3060.843339,
+        "count": 268,
+        "avg": 43.95960626492537
+      },
+      "GET /api/events": {
+        "max": 4653.804388,
+        "count": 5479,
+        "avg": 63.10195996641714,
+        "min": 10.274492,
+        "med": 31.07428,
+        "p(90)": 73.65176059999999,
+        "p(95)": 125.11457349999979,
+        "p(99)": 1036.1969988000035
+      },
+      "GET /api/events/{id}": {
+        "p(90)": 16.309326,
+        "p(95)": 36.1508455,
+        "p(99)": 1003.6870775,
+        "max": 4355.23425,
+        "count": 3751,
+        "avg": 30.5580832338043,
+        "min": 2.39459,
+        "med": 5.423874
+      },
+      "GET /api/venues/{id}/events": {
+        "p(95)": 120.191945,
+        "p(99)": 482.9594,
+        "max": 4112.293599,
+        "count": 1801,
+        "avg": 51.1096899494725,
+        "min": 3.300664,
+        "med": 26.167032,
+        "p(90)": 63.927778
+      },
+      "POST /api/events/{id}/bookings": {
+        "avg": 42.566589424068795,
+        "min": 7.33935,
+        "med": 13.414082,
+        "p(90)": 43.38535939999998,
+        "p(95)": 90.9179919999995,
+        "p(99)": 703.6429032999988,
+        "max": 2871.37154,
+        "count": 1047
+      }
+    }
+  },
+  "server": {
+    "requests_per_s": 39.78930366899723,
+    "p50_ms": 20.138101729927005,
+    "p95_ms": 87.86830455120788,
+    "p99_ms": 421.9357970175007,
+    "status_counts": {
+      "200": 10182.54043317885,
+      "201": 958.4645941403719
+    },
+    "process_cpu_avg_pct": 35.32004708384366,
+    "process_cpu_max_pct": 100.0,
+    "heap_used_max_mb": 355.63516998291016,
+    "in_flight_avg": 1.4276006221725874,
+    "threads_live_max": 114.0,
+    "thread_states_max": {
+      "blocked": 1.0,
+      "new": 0.0,
+      "runnable": 22.0,
+      "terminated": 0.0,
+      "timed-waiting": 91.0,
+      "waiting": 12.0
+    },
+    "tomcat_busy_max": 70.0,
+    "tomcat_current_max": 82.0,
+    "hikari_active_avg": 1.2678571428571428,
+    "hikari_active_max": 10.0,
+    "hikari_pending_max": 56.0,
+    "hikari_acquire_mean_ms": 6.833953641647804,
+    "hikari_acquire_p99_ms": 286.75058339843554,
+    "hikari_acquire_max_ms": 1249.0089520000001,
+    "hikari_usage_mean_ms": 26.05143529837906,
+    "hikari_usage_p99_ms": 195.59533882655157,
+    "hikari_usage_max_ms": 4650.0,
+    "hikari_in_use_avg": 1.0465190725287195,
+    "hikari_timeouts": 0.0,
+    "gc_collector": "G1",
+    "gc_pause_count": 17,
+    "gc_pause_total_ms": 1767.43,
+    "gc_pause_max_ms": 172.731,
+    "gc_full_count": 0
+  },
+  "containers": {
+    "29-k6-run-cd50c8ceeac0": {
+      "avg_pct": 16.286,
+      "max_pct": 90.65,
+      "mem_last": "149.3MiB",
+      "samples": 35
+    },
+    "29-app-1": {
+      "avg_pct": 65.51771428571428,
+      "max_pct": 154.19,
+      "mem_last": "728.8MiB",
+      "samples": 35
+    },
+    "29-prometheus-1": {
+      "avg_pct": 0.5882857142857143,
+      "max_pct": 2.93,
+      "mem_last": "29.3MiB",
+      "samples": 35
+    },
+    "29-postgres-1": {
+      "avg_pct": 29.866285714285713,
+      "max_pct": 70.23,
+      "mem_last": "390.5MiB",
+      "samples": 35
+    }
+  },
+  "postgres_activity_max": {
+    "active": 1,
+    "idle": 10,
+    "idle_in_tx": 10,
+    "waiting_locks": 0,
+    "total": 10,
+    "samples": 44
+  },
+  "invariant_violations": 0,
+  "validity": {
+    "unexpected_statuses_zero": true,
+    "checks_all_passed": true,
+    "throughput_matches_model_within_10pct": true,
+    "k6_cpu_max_below_70pct_of_2_cpus": true,
+    "invariants_hold": true
+  }
+}

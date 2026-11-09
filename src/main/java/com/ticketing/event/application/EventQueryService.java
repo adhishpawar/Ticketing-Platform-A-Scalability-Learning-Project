@@ -17,28 +17,26 @@ public class EventQueryService {
 
     private final EventRepository events;
     private final VenueRepository venues;
+    private final EventListAssembler listAssembler;
     private final Clock clock;
 
-    EventQueryService(EventRepository events, VenueRepository venues, Clock clock) {
+    EventQueryService(EventRepository events, VenueRepository venues, EventListAssembler listAssembler, Clock clock) {
         this.events = events;
         this.venues = venues;
+        this.listAssembler = listAssembler;
         this.clock = clock;
     }
 
     public PageResponse<EventListItem> upcoming(int page, int size) {
-        return PageResponse.of(
-                events.findByStartsAtAfterOrderByStartsAtAsc(clock.instant(), PageRequest.of(page, size)),
-                EventListItem::of);
+        return listAssembler.assemble(events.findUpcomingWithVenue(clock.instant(), PageRequest.of(page, size)));
     }
 
     public PageResponse<EventListItem> upcomingAtVenue(long venueId, int page, int size) {
         if (!venues.existsById(venueId)) {
             throw new VenueNotFoundException(venueId);
         }
-        return PageResponse.of(
-                events.findByVenueIdAndStartsAtAfterOrderByStartsAtAsc(venueId, clock.instant(),
-                        PageRequest.of(page, size)),
-                EventListItem::of);
+        return listAssembler.assemble(
+                events.findUpcomingAtVenueWithVenue(venueId, clock.instant(), PageRequest.of(page, size)));
     }
 
     public EventDetails get(long eventId) {

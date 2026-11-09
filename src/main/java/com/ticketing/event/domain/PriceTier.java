@@ -1,6 +1,7 @@
 package com.ticketing.event.domain;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Objects;
 
 import com.ticketing.event.BookingClosedException;
@@ -89,6 +90,26 @@ public class PriceTier {
 
     public int ticketsAvailable() {
         return capacity - ticketsBooked;
+    }
+
+    /**
+     * Tickets left across the given tiers. The one definition of an event's availability: used by
+     * {@link Event} and by the list assembler, which has the page's tiers but not the events' own lists.
+     */
+    public static int totalAvailable(Collection<PriceTier> tiers) {
+        return tiers.stream().mapToInt(PriceTier::ticketsAvailable).sum();
+    }
+
+    /**
+     * The lowest price among the given tiers, shown as "from" in listings. Compared by amount: an
+     * event's tiers share one currency (enforced by {@link Event}).
+     *
+     * @throws java.util.NoSuchElementException if there are no tiers
+     */
+    public static Money lowestPrice(Collection<PriceTier> tiers) {
+        return tiers.stream().map(PriceTier::getPrice)
+                .min((a, b) -> a.amount().compareTo(b.amount()))
+                .orElseThrow();
     }
 
     public Long getId() { return id; }
