@@ -10,11 +10,14 @@ import java.util.List;
 import com.ticketing.TestcontainersConfiguration;
 import com.ticketing.event.domain.Event;
 import com.ticketing.event.domain.EventPerformer;
+import com.ticketing.event.domain.PerformerOnBill;
+import com.ticketing.event.domain.PriceTier;
 import com.ticketing.event.domain.Performer;
 import com.ticketing.event.domain.TierSpec;
 import com.ticketing.event.domain.Venue;
 import com.ticketing.shared.Money;
 import jakarta.persistence.EntityManager;
+import org.hibernate.Hibernate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +43,12 @@ class EventRepositoryIT {
 
     @Autowired
     PerformerRepository performers;
+
+    @Autowired
+    PriceTierRepository tiers;
+
+    @Autowired
+    EventPerformerRepository eventPerformers;
 
     @Autowired
     EntityManager em;
@@ -100,6 +109,90 @@ class EventRepositoryIT {
         var page = events.findByVenueIdAndStartsAtAfterOrderByStartsAtAsc(venue.getId(), NOW, PageRequest.of(0, 20));
 
         assertThat(page.getContent()).extracting(Event::getName).containsExactly("here");
+    }
+
+    @Test
+    void upcomingWithVenueListsSoonestFirstWithTheVenueAlreadyLoaded() {
+        events.save(event("past", NOW.minus(1, ChronoUnit.DAYS), 100));
+        events.save(event("later", NOW.plus(10, ChronoUnit.DAYS), 100));
+        events.save(event("sooner", NOW.plus(2, ChronoUnit.DAYS), 100));
+        events.flush();
+        em.clear();
+
+        var page = events.findUpcomingWithVenue(NOW, PageRequest.of(0, 20));
+
+        assertThat(page.getContent()).extracting(Event::getName).containsExactly("sooner", "later");
+        assertThat(page.getTotalElements()).isEqualTo(2);
+        assertThat(page.getContent()).allSatisfy(e -> {
+            assertThat(Hibernate.isInitialized(e.getVenue())).as("venue loaded with the page").isTrue();
+            assertThat(e.getVenue().getCity()).isEqualTo("Leeds");
+        });
+    }
+
+    @Test
+    void upcomingWithVenueCountsAllEventsNotJustThePage() {
+        for (int day = 1; day <= 5; day++) {
+            events.save(event("e" + day, NOW.plus(day, ChronoUnit.DAYS), 100));
+        }
+        events.flush();
+        em.clear();
+
+        var second = events.findUpcomingWithVenue(NOW, PageRequest.of(1, 2));
+
+        assertThat(second.getContent()).extracting(Event::getName).containsExactly("e3", "e4");
+        assertThat(second.getTotalElements()).isEqualTo(5);
+        assertThat(second.getTotalPages()).isEqualTo(3);
+    }
+
+    @Test
+    void upcomingAtVenueWithVenueKeepsToThatVenue() {
+        Venue other = venues.save(new Venue("Arena", "Bristol", NOW));
+        events.save(event("here", NOW.plus(2, ChronoUnit.DAYS), 100));
+        events.save(new Event("elsewhere", null, NOW.plus(2, ChronoUnit.DAYS), other, List.of(headliner),
+                List.of(new TierSpec(null, "GA", Money.of("10", "EUR"), 50)), NOW));
+        events.save(event("past here", NOW.minus(1, ChronoUnit.DAYS), 100));
+        events.flush();
+        em.clear();
+
+        var page = events.findUpcomingAtVenueWithVenue(venue.getId(), NOW, PageRequest.of(0, 20));
+
+        assertThat(page.getContent()).extracting(Event::getName).containsExactly("here");
+        assertThat(page.getTotalElements()).isEqualTo(1);
+        assertThat(Hibernate.isInitialized(page.getContent().getFirst().getVenue())).isTrue();
+    }
+
+    @Test
+    void findsTheTiersOfSeveralEventsInOneQueryOrderedByEventThenTierOrder() {
+        Event a = events.save(event("a", NOW.plus(1, ChronoUnit.DAYS), 300));
+        Event b = events.save(event("b", NOW.plus(2, ChronoUnit.DAYS), 100));
+        events.save(event("not requested", NOW.plus(3, ChronoUnit.DAYS), 100));
+        events.flush();
+        em.clear();
+
+        List<PriceTier> found = tiers.findByEventIds(List.of(b.getId(), a.getId()));
+
+        assertThat(found).extracting(t -> t.getEvent().getId())
+                .containsExactly(a.getId(), a.getId(), b.getId(), b.getId());
+        assertThat(found).extracting(PriceTier::getName)
+                .containsExactly("General admission", "VIP", "General admission", "VIP");
+        assertThat(found).extracting(PriceTier::getCapacity).containsExactly(300, 10, 100, 10);
+    }
+
+    @Test
+    void findsTheBillsOfSeveralEventsInOneQueryWithNamesInBillingOrder() {
+        Event a = events.save(event("a", NOW.plus(1, ChronoUnit.DAYS), 100));   // Headliner, Support
+        Event b = events.save(new Event("b", null, NOW.plus(2, ChronoUnit.DAYS), venue, List.of(support),
+                List.of(new TierSpec(null, "GA", Money.of("10", "EUR"), 50)), NOW));   // Support only
+        events.save(event("not requested", NOW.plus(3, ChronoUnit.DAYS), 100));
+        events.flush();
+        em.clear();
+
+        List<PerformerOnBill> bills = eventPerformers.findBillsByEventIds(List.of(b.getId(), a.getId()));
+
+        assertThat(bills).containsExactly(
+                new PerformerOnBill(a.getId(), "Headliner"),
+                new PerformerOnBill(a.getId(), "Support"),
+                new PerformerOnBill(b.getId(), "Support"));
     }
 
     @Test
