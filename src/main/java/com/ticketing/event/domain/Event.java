@@ -176,14 +176,12 @@ public class Event {
 
     /** Tickets left across all tiers. */
     public int ticketsAvailable() {
-        return tiers.stream().mapToInt(PriceTier::ticketsAvailable).sum();
+        return PriceTier.totalAvailable(tiers);
     }
 
     /** The lowest tier price, shown as "from" in listings. */
     public Money priceFrom() {
-        return tiers.stream().map(PriceTier::getPrice)
-                .min((a, b) -> a.amount().compareTo(b.amount()))
-                .orElseThrow();
+        return PriceTier.lowestPrice(tiers);
     }
 
     public boolean hasStarted(Instant now) {
