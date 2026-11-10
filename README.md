@@ -2,7 +2,7 @@
 
 A Java 21 + Spring Boot backend that **grows the way real products do**. Problems are allowed to emerge from changing requirements, data and traffic. None are planted. Each one is then measured, investigated and fixed with evidence.
 
-> **Status:** Stage 1 is complete. The healthy baseline was measured on 2026-10-21; see the [Stage 1 performance report](docs/stages/01-baseline.md). Stage 2 (multi-venue platform) functionality is implemented; its measurements are in progress.
+> **Status:** Stage 1 is complete. The healthy baseline was measured on 2026-10-21; see the [Stage 1 performance report](docs/stages/01-baseline.md). **Stage 2 (multi-venue platform) is complete** (2026-11-10): one real problem was measured and fixed (N+1 on the list endpoints, issue #9, 102 → 4 statements per page); see the [Stage 2 performance report](docs/stages/02-multi-venue.md). Next: Stage 3 (search, filtering and history at scale).
 
 ---
 
@@ -43,7 +43,7 @@ Every stage after Stage 1 is provisional. See `docs/01-evolution-proposal.md`.
 | Stage | Requirement | What *might* surface (hypothesis) |
 |---|---|---|
 | **1** | **One venue publishes events; customers book tickets and pay at the door** | **Nothing. This is the healthy baseline** |
-| 2 | Multi-venue platform: venues, performers, price tiers | N+1 queries |
+| **2** | **Multi-venue platform: venues, performers, price tiers** | **N+1 queries: measured and fixed (#9)** |
 | 3 | Search, filters, booking history at scale | Slow queries |
 | 4 | Big on-sales: booking bursts and retries | Lock contention, duplicate submissions |
 | 5 | Online card payment | Transaction held across the external call |

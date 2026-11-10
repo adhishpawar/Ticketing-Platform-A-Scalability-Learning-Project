@@ -1,6 +1,6 @@
-# Stage 2 Plan — Multi-venue Platform (v0.1, DRAFT)
+# Stage 2 Plan — Multi-venue Platform
 
-Status: **For review. No code until approved.**
+Status: **Completed 2026-11-10.** Decisions S2-D1 to S2-D6 approved; results in `stages/02-multi-venue.md` (PER-S2-001).
 Date: 2026-10-22
 Source of truth for evolution: `01-evolution-proposal.md` → Stage 2.
 Baseline to compare against: `stages/01-baseline.md`.
