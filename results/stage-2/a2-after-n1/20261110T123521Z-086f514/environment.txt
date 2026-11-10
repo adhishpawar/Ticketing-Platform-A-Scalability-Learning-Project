@@ -1,0 +1,26 @@
+run_id: 20261110T123521Z-086f514
+mode: baseline
+scenario: stage2
+dataset: B
+diagnostics: 0
+git_commit: 086f514d7b8bddaab023417472ed9f6943085920
+git_dirty: 0
+workload: vus=50 mean_think_s=10 ramp_s=60 hold_s=60 steady_s=600
+seed_bookings: 938073
+seed_seconds: 64
+database_size: 201 MB
+docker: 27.4.0 vm_cpus=8 vm_mem_bytes=4107960320
+image: postgres:18.6 postgres@sha256:1267c7e692de235fda2a50dbcdbcbca4672ea6a0298576a6bd9d07cafc319b32
+image: prom/prometheus:v3.13.4 prom/prometheus@sha256:87861b8cf91579109319ebc300f3f1060e6da9c05d6ae8ad15a20c879e84e32e
+image: grafana/k6:2.3.0 grafana/k6@sha256:9c2dee7f8ed74d317e4027c06a10f169b625638189de8d4555d0b3486a5aeb34
+image: eclipse-temurin:21.0.12.1_1-jre 
+unknown
+app_image: sha256:10f96ca8bc800694901d4f015c124c5d256a619edaa8e2f8bd59c164d3007a79
+app_java_opts: -Xms512m -Xmx512m -XX:+UseG1GC -Duser.timezone=UTC -Xlog:gc*:file=/diagnostics/gc.log:time,uptime,level,tags -XX:StartFlightRecording=filename=/diagnostics/recording.jfr,settings=default,dumponexit=true
+app_java_version: openjdk version "21.0.12.1" 2026-08-18 LTS
+postgres_version: 18.6 (Debian 18.6-1.pgdg13+2)
+postgres_shared_buffers: 128MB
+cpusets: k6=0,1 app=2,3 postgres=4,5 prometheus=6
+k6_started_epoch: 1794314272
+k6_finished_epoch: 1794315035
+analysis_window_epoch: 1794314407-1794314987
