@@ -1,0 +1,514 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+        {
+          "name": "list 200",
+          "path": "::list 200",
+          "id": "bb957fc3b3b94304050fa1ff782f2f89",
+          "passes": 1564,
+          "fails": 0
+        },
+        {
+          "path": "::venue page 200",
+          "id": "00bbd01716e6e85a9ff0c4f7e42e3ee5",
+          "passes": 499,
+          "fails": 0,
+          "name": "venue page 200"
+        },
+        {
+          "name": "event 200",
+          "path": "::event 200",
+          "id": "2960fe5baba029eb3c571090547b734b",
+          "passes": 1011,
+          "fails": 0
+        },
+        {
+          "name": "book 201",
+          "path": "::book 201",
+          "id": "f1653bd3665090d360e93c4a2a235082",
+          "passes": 292,
+          "fails": 0
+        },
+        {
+          "path": "::booking 200",
+          "id": "09f6b39b1078c4b23227f2529d38ecab",
+          "passes": 83,
+          "fails": 0,
+          "name": "booking 200"
+        }
+      ]
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max",
+      "count"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": false
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 389995.137363
+  },
+  "metrics": {
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 100,
+        "min": 100,
+        "max": 100
+      }
+    },
+    "http_req_duration{scenario:steady}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 3.414961,
+        "med": 11.5673545,
+        "p(90)": 27.534915599999998,
+        "p(95)": 55.815945549999675,
+        "p(99)": 437.19655925999893,
+        "max": 2154.291133,
+        "count": 3060,
+        "avg": 29.551871084967328
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "iterations": {
+      "values": {
+        "count": 3449,
+        "rate": 8.84370000949457
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "iterations{scenario:steady}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 3060,
+        "rate": 7.846251675573612
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 3449,
+        "fails": 0
+      }
+    },
+    "http_reqs{scenario:steady,name:GET /api/events/{id}}": {
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 892,
+        "rate": 2.287208004775053
+      }
+    },
+    "http_reqs{scenario:steady,name:GET /api/bookings/{reference}}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 79,
+        "rate": 0.20256662822559326
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 89.90298519999993,
+        "p(99)": 605.9250800399986,
+        "max": 8077.471676,
+        "count": 3449,
+        "avg": 51.02574161496084,
+        "min": 3.414961,
+        "med": 12.311436,
+        "p(90)": 42.90510160000001
+      }
+    },
+    "http_req_failed{scenario:steady}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3060
+      },
+      "thresholds": {
+        "rate>=0": {
+          "ok": true
+        }
+      }
+    },
+    "booking_conflicts{scenario:steady}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "count": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "rate": 29404.471751980273,
+        "count": 11467601
+      }
+    },
+    "checks{scenario:steady}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "passes": 3060,
+        "fails": 0,
+        "rate": 1
+      },
+      "thresholds": {
+        "rate>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs{scenario:steady,name:POST /api/events/{id}/bookings}": {
+      "values": {
+        "count": 268,
+        "rate": 0.6871880552463163
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0.7520845199999998,
+        "max": 61.542467,
+        "count": 3449,
+        "avg": 0.08001954479559292,
+        "min": 0,
+        "med": 0
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 8072.346617,
+        "count": 3449,
+        "avg": 50.690747078283366,
+        "min": 3.2823,
+        "med": 12.063838,
+        "p(90)": 42.107929000000006,
+        "p(95)": 88.95141639999997,
+        "p(99)": 605.6479881999986
+      }
+    },
+    "booking_conflicts": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      }
+    },
+    "http_req_tls_handshaking": {
+      "values": {
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0,
+        "count": 3449,
+        "avg": 0,
+        "min": 0,
+        "med": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_duration{scenario:steady,name:GET /api/bookings/{reference}}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 426.87415511999984,
+        "max": 538.532868,
+        "count": 79,
+        "avg": 40.174848987341775,
+        "min": 5.138575,
+        "med": 10.444118,
+        "p(90)": 80.39979360000005,
+        "p(95)": 218.9825480999998
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 18.729342,
+        "count": 3449,
+        "avg": 0.059868598434328776,
+        "min": 0.011281,
+        "med": 0.040777,
+        "p(90)": 0.0830442,
+        "p(95)": 0.10370359999999998,
+        "p(99)": 0.18010103999999996
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 8077.471676,
+        "count": 3449,
+        "avg": 51.02574161496084,
+        "min": 3.414961,
+        "med": 12.311436,
+        "p(90)": 42.90510160000001,
+        "p(95)": 89.90298519999993,
+        "p(99)": 605.9250800399986
+      }
+    },
+    "http_req_duration{scenario:steady,name:GET /api/events/{id}}": {
+      "values": {
+        "p(99)": 421.77206878000237,
+        "max": 2087.73564,
+        "count": 892,
+        "avg": 21.943248228699535,
+        "min": 3.414961,
+        "med": 6.4053905,
+        "p(90)": 15.1709863,
+        "p(95)": 30.731789699999975
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_duration{scenario:steady,name:GET /api/events}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 12.8285545,
+        "p(90)": 27.640968,
+        "p(95)": 49.911499750000004,
+        "p(99)": 474.19779970000695,
+        "max": 2154.291133,
+        "count": 1386,
+        "avg": 33.629759709956666,
+        "min": 7.517875
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 6999.583368,
+        "p(90)": 23244.542415000004,
+        "p(95)": 29307.6144112,
+        "p(99)": 43098.0670322,
+        "max": 69168.410172,
+        "count": 3449,
+        "avg": 9924.71120923747,
+        "min": 10.828846
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 346403,
+        "rate": 888.2238951548125
+      }
+    },
+    "http_req_duration{scenario:steady,name:GET /api/venues/{id}/events}": {
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "count": 435,
+        "avg": 27.13030331494251,
+        "min": 3.627943,
+        "med": 12.128373,
+        "p(90)": 31.885966800000006,
+        "p(95)": 56.96621209999978,
+        "p(99)": 399.35449005999965,
+        "max": 1561.269627
+      }
+    },
+    "http_reqs{scenario:steady,name:GET /api/events}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1386,
+        "rate": 3.553890464818636
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0.03467819999999989,
+        "p(99)": 1.0969932399999998,
+        "max": 899.367142,
+        "count": 3449,
+        "avg": 0.652273170774138,
+        "min": 0.003024,
+        "med": 0.009031,
+        "p(90)": 0.020485200000000002
+      }
+    },
+    "http_reqs{scenario:steady}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 3060,
+        "rate": 7.846251675573612
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 8.84370000949457,
+        "count": 3449
+      }
+    },
+    "http_req_duration{scenario:steady,name:POST /api/events/{id}/bookings}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "count": 268,
+        "avg": 34.58584376865672,
+        "min": 9.417716,
+        "med": 16.1450885,
+        "p(90)": 74.69146950000004,
+        "p(95)": 124.48807854999998,
+        "p(99)": 409.77883381999925,
+        "max": 475.96812
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3449
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 0.33709480000000025,
+        "p(95)": 0.46304919999999994,
+        "p(99)": 1.2864381199999997,
+        "max": 42.840824,
+        "count": 3449,
+        "avg": 0.27512593824296855,
+        "min": 0.017146,
+        "med": 0.173956
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "max": 100,
+        "value": 8,
+        "min": 3
+      }
+    },
+    "http_reqs{scenario:steady,name:GET /api/venues/{id}/events}": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 435,
+        "rate": 1.1153985225080134
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    }
+  }
+}
