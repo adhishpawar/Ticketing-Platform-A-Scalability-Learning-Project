@@ -11,12 +11,12 @@ import org.springframework.data.jpa.repository.Query;
 public interface EventRepository extends JpaRepository<Event, Long> {
 
     /**
-     * Upcoming events, soonest first, each with its venue loaded in the same statement. Fetching the
-     * to-one venue does not disturb paging (a collection fetch would). The count query is explicit
+     * Upcoming events, soonest first, each with its venue and category loaded in the same statement.
+     * Fetching to-one associations does not disturb paging (a collection fetch would). The count query is explicit
      * because a fetch join cannot be counted.
      */
     @Query(value = """
-            select e from Event e join fetch e.venue
+            select e from Event e join fetch e.venue join fetch e.category
             where e.startsAt > :now
             order by e.startsAt asc
             """,
@@ -25,7 +25,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
 
     /** The same for one venue's events. */
     @Query(value = """
-            select e from Event e join fetch e.venue
+            select e from Event e join fetch e.venue join fetch e.category
             where e.venue.id = :venueId and e.startsAt > :now
             order by e.startsAt asc
             """,

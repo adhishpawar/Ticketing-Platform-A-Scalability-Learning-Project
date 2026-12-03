@@ -2,6 +2,7 @@ package com.ticketing.event.api;
 
 import java.net.URI;
 
+import com.ticketing.event.application.CategorySummary;
 import com.ticketing.event.application.EventAdminService;
 import com.ticketing.event.application.EventDetails;
 import com.ticketing.event.application.PerformerSummary;
@@ -22,6 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
 class AdminEventController {
 
     record VenueRequest(@NotBlank @Size(max = 200) String name, @NotBlank @Size(max = 100) String city) {
+    }
+
+    record CategoryRequest(@NotBlank @Size(max = 100) String name) {
     }
 
     record PerformerRequest(@NotBlank @Size(max = 200) String name) {
@@ -48,6 +52,11 @@ class AdminEventController {
     ResponseEntity<VenueSummary> createVenue(@Valid @RequestBody VenueRequest request) {
         VenueSummary created = admin.createVenue(request.name().strip(), request.city().strip());
         return ResponseEntity.created(URI.create("/api/venues/" + created.id() + "/events")).body(created);
+    }
+
+    @PostMapping("/categories")
+    ResponseEntity<CategorySummary> createCategory(@Valid @RequestBody CategoryRequest request) {
+        return ResponseEntity.status(201).body(admin.createCategory(request.name().strip()));
     }
 
     @PostMapping("/performers")

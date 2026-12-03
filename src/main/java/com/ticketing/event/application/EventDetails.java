@@ -13,6 +13,7 @@ public record EventDetails(
         String description,
         Instant startsAt,
         VenueSummary venue,
+        CategorySummary category,
         List<PerformerSummary> performers,
         List<TierDetails> tiers,
         Money priceFrom,
@@ -21,7 +22,7 @@ public record EventDetails(
 
     static EventDetails of(Event event, Instant now) {
         return new EventDetails(event.getId(), event.getName(), event.getDescription(), event.getStartsAt(),
-                VenueSummary.of(event.getVenue()),
+                VenueSummary.of(event.getVenue()), CategorySummary.of(event.getCategory()),
                 event.getPerformers().stream().map(EventPerformer::getPerformer).map(PerformerSummary::of).toList(),
                 event.getTiers().stream().map(TierDetails::of).toList(),
                 event.priceFrom(), event.ticketsAvailable(), event.isBookable(now));

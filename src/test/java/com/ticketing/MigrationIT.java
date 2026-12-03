@@ -15,7 +15,7 @@ import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * Stage 1 data must survive the Stage 2 migrations (docs/05-stage-2-plan.md §4): database at V2,
+ * Stage 1 data must survive the Stage 2 and Stage 3 migrations (docs/05-stage-2-plan.md §4, docs/06-stage-3-plan.md §4): database at V2,
  * seeded the way Stage 1 left it, then migrated to the latest version.
  */
 class MigrationIT {
@@ -59,6 +59,10 @@ class MigrationIT {
                         """, Integer.class)).isZero();
                 assertThat(jdbc.queryForObject("select count(*) from booking where price_tier_id is null", Integer.class)).isZero();
                 assertThat(jdbc.queryForObject("select count(*) from booking", Integer.class)).isEqualTo(3);
+
+                // V6: every event has the backfilled category
+                assertThat(jdbc.queryForObject("select name from category", String.class)).isEqualTo("General");
+                assertThat(jdbc.queryForObject("select count(*) from event where category_id is null", Integer.class)).isZero();
 
                 // Old columns are gone
                 assertThat(jdbc.queryForObject("""

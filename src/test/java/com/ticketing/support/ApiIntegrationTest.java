@@ -66,6 +66,7 @@ public abstract class ApiIntegrationTest {
         jdbc.update("delete from event");
         jdbc.update("delete from performer");
         jdbc.update("delete from venue");
+        jdbc.update("delete from category");
     }
 
     protected Response get(String path) {
@@ -108,6 +109,19 @@ public abstract class ApiIntegrationTest {
         return ids.isEmpty() ? createVenue("Test hall", "Testville") : ids.getFirst();
     }
 
+    protected long defaultCategoryId() {
+        List<Long> ids = jdbc.queryForList("select id from category order by id limit 1", Long.class);
+        return ids.isEmpty() ? createCategory("Concerts") : ids.getFirst();
+    }
+
+    protected long createCategory(String name) {
+        Response created = adminPost("/api/admin/categories", Map.of("name", name));
+        if (created.status() != 201) {
+            throw new IllegalStateException("category creation failed: " + created);
+        }
+        return created.body().get("id").asLong();
+    }
+
     protected long defaultPerformerId() {
         List<Long> ids = jdbc.queryForList("select id from performer order by id limit 1", Long.class);
         return ids.isEmpty() ? createPerformer("Test band") : ids.getFirst();
@@ -137,6 +151,7 @@ public abstract class ApiIntegrationTest {
                 "name", name,
                 "startsAt", startsAt.toString(),
                 "venueId", defaultVenueId(),
+                "categoryId", defaultCategoryId(),
                 "performerIds", List.of(defaultPerformerId()),
                 "tiers", tiers);
     }

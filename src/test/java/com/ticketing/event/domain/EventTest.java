@@ -20,6 +20,7 @@ class EventTest {
     static final Instant NOW = Instant.parse("2026-06-01T12:00:00Z");
     static final Instant TOMORROW = NOW.plus(1, ChronoUnit.DAYS);
     static final Venue VENUE = new Venue("Hall", "Leeds", NOW);
+    static final Category CATEGORY = new Category("Concerts", NOW);
     static final Performer BAND = new Performer("The Band", NOW);
 
     static TierSpec tier(String name, String price, int capacity) {
@@ -27,7 +28,7 @@ class EventTest {
     }
 
     static Event event(TierSpec... tiers) {
-        return new Event("Gig", null, TOMORROW, VENUE, List.of(BAND), List.of(tiers), NOW);
+        return new Event("Gig", null, TOMORROW, VENUE, CATEGORY, List.of(BAND), List.of(tiers), NOW);
     }
 
     @Test
@@ -55,19 +56,19 @@ class EventTest {
 
     @Test
     void needsBetweenOneAndFiveTiers() {
-        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, List.of(BAND), List.of(), NOW))
+        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, CATEGORY, List.of(BAND), List.of(), NOW))
                 .isInstanceOf(IllegalArgumentException.class);
         List<TierSpec> six = IntStream.range(0, 6).mapToObj(i -> tier("T" + i, "10", 5)).toList();
-        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, List.of(BAND), six, NOW))
+        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, CATEGORY, List.of(BAND), six, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void needsBetweenOneAndTenPerformers() {
-        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, List.of(), List.of(tier("GA", "10", 5)), NOW))
+        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, CATEGORY, List.of(), List.of(tier("GA", "10", 5)), NOW))
                 .isInstanceOf(IllegalArgumentException.class);
         List<Performer> eleven = IntStream.range(0, 11).mapToObj(i -> new Performer("P" + i, NOW)).toList();
-        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, eleven, List.of(tier("GA", "10", 5)), NOW))
+        assertThatThrownBy(() -> new Event("Gig", null, TOMORROW, VENUE, CATEGORY, eleven, List.of(tier("GA", "10", 5)), NOW))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -143,7 +144,7 @@ class EventTest {
         // an unsaved tier has no id; a spec without an id would add a tier, so address it by reflection-free id
         TierSpec shrink = new TierSpec(idOf(ga), "GA", Money.of("10", "EUR"), 5);
 
-        assertThatThrownBy(() -> event.update("Gig", null, TOMORROW, VENUE, List.of(BAND), List.of(shrink), NOW))
+        assertThatThrownBy(() -> event.update("Gig", null, TOMORROW, VENUE, CATEGORY, List.of(BAND), List.of(shrink), NOW))
                 .isInstanceOf(CapacityBelowBookedException.class);
         assertThat(ga.getCapacity()).isEqualTo(10);
     }
@@ -152,7 +153,7 @@ class EventTest {
     void updateRejectsStartedEvent() {
         Event event = event(tier("GA", "10", 10));
 
-        assertThatThrownBy(() -> event.update("Gig", null, TOMORROW, VENUE, List.of(BAND),
+        assertThatThrownBy(() -> event.update("Gig", null, TOMORROW, VENUE, CATEGORY, List.of(BAND),
                 List.of(tier("GA", "10", 10)), TOMORROW))
                 .isInstanceOf(EventAlreadyStartedException.class);
     }

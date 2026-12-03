@@ -41,12 +41,15 @@ class BookingRepositoryIT {
         jdbc.update("delete from price_tier");
         jdbc.update("delete from event");
         jdbc.update("delete from venue");
+        jdbc.update("delete from category");
+        long categoryId = jdbc.queryForObject(
+                "insert into category (name, created_at) values ('Concerts', now()) returning id", Long.class);
         long venueId = jdbc.queryForObject(
                 "insert into venue (name, city, created_at) values ('v', 'c', now()) returning id", Long.class);
         eventId = jdbc.queryForObject("""
-                insert into event (venue_id, name, starts_at, created_at, updated_at)
-                values (?, 'e', now() + interval '1 day', now(), now()) returning id
-                """, Long.class, venueId);
+                insert into event (venue_id, category_id, name, starts_at, created_at, updated_at)
+                values (?, ?, 'e', now() + interval '1 day', now(), now()) returning id
+                """, Long.class, venueId, categoryId);
         tierId = jdbc.queryForObject("""
                 insert into price_tier (event_id, name, price_amount, price_currency, capacity)
                 values (?, 'GA', 10, 'EUR', 100) returning id

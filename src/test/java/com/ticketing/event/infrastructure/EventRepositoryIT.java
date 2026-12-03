@@ -8,6 +8,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import com.ticketing.TestcontainersConfiguration;
+import com.ticketing.event.domain.Category;
 import com.ticketing.event.domain.Event;
 import com.ticketing.event.domain.EventPerformer;
 import com.ticketing.event.domain.PerformerOnBill;
@@ -48,6 +49,9 @@ class EventRepositoryIT {
     PriceTierRepository tiers;
 
     @Autowired
+    CategoryRepository categories;
+
+    @Autowired
     EventPerformerRepository eventPerformers;
 
     @Autowired
@@ -57,6 +61,7 @@ class EventRepositoryIT {
     JdbcTemplate jdbc;
 
     Venue venue;
+    Category category;
     Performer headliner;
     Performer support;
 
@@ -67,7 +72,9 @@ class EventRepositoryIT {
         jdbc.update("delete from event");
         jdbc.update("delete from performer");
         jdbc.update("delete from venue");
+        jdbc.update("delete from category");
         venue = venues.save(new Venue("Hall", "Leeds", NOW));
+        category = categories.save(new Category("Concerts", NOW));
         headliner = performers.save(new Performer("Headliner", NOW));
         support = performers.save(new Performer("Support", NOW));
     }
@@ -124,7 +131,7 @@ class EventRepositoryIT {
     void upcomingAtVenueWithVenueKeepsToThatVenue() {
         Venue other = venues.save(new Venue("Arena", "Bristol", NOW));
         events.save(event("here", NOW.plus(2, ChronoUnit.DAYS), 100));
-        events.save(new Event("elsewhere", null, NOW.plus(2, ChronoUnit.DAYS), other, List.of(headliner),
+        events.save(new Event("elsewhere", null, NOW.plus(2, ChronoUnit.DAYS), other, category, List.of(headliner),
                 List.of(new TierSpec(null, "GA", Money.of("10", "EUR"), 50)), NOW));
         events.save(event("past here", NOW.minus(1, ChronoUnit.DAYS), 100));
         events.flush();
@@ -157,7 +164,7 @@ class EventRepositoryIT {
     @Test
     void findsTheBillsOfSeveralEventsInOneQueryWithNamesInBillingOrder() {
         Event a = events.save(event("a", NOW.plus(1, ChronoUnit.DAYS), 100));   // Headliner, Support
-        Event b = events.save(new Event("b", null, NOW.plus(2, ChronoUnit.DAYS), venue, List.of(support),
+        Event b = events.save(new Event("b", null, NOW.plus(2, ChronoUnit.DAYS), venue, category, List.of(support),
                 List.of(new TierSpec(null, "GA", Money.of("10", "EUR"), 50)), NOW));   // Support only
         events.save(event("not requested", NOW.plus(3, ChronoUnit.DAYS), 100));
         events.flush();
@@ -246,7 +253,7 @@ class EventRepositoryIT {
 
     /** Two tiers: general admission (capacity given, 25.00) and VIP (10, 80.00); two performers. */
     private Event event(String name, Instant startsAt, int generalCapacity) {
-        return new Event(name, null, startsAt, venue, List.of(headliner, support), List.of(
+        return new Event(name, null, startsAt, venue, category, List.of(headliner, support), List.of(
                 new TierSpec(null, "General admission", Money.of("25", "EUR"), generalCapacity),
                 new TierSpec(null, "VIP", Money.of("80", "EUR"), 10)), NOW);
     }
