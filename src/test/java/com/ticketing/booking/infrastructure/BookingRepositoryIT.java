@@ -106,6 +106,21 @@ class BookingRepositoryIT {
     }
 
     @Test
+    void historyListsACustomersBookingsNewestFirstWithStableTies() {
+        Instant base = Instant.parse("2026-06-01T12:00:00Z");
+        bookings.saveAndFlush(new Booking("HISTORY001", eventId, tierId, customerId, new CustomerContact("Ada", "ada@example.com"),
+                1, Money.of("1", "EUR"), base));
+        bookings.saveAndFlush(new Booking("HISTORY002", eventId, tierId, customerId, new CustomerContact("Ada", "ada@example.com"),
+                1, Money.of("1", "EUR"), base.plusSeconds(60)));
+        bookings.saveAndFlush(new Booking("HISTORY003", eventId, tierId, customerId, new CustomerContact("Ada", "ada@example.com"),
+                1, Money.of("1", "EUR"), base.plusSeconds(60)));   // same time as 002: id decides
+
+        var page = bookings.findByCustomerIdOrderByCreatedAtDescIdDesc(customerId, org.springframework.data.domain.PageRequest.of(0, 10));
+
+        assertThat(page.getContent()).extracting(Booking::getReference).containsExactly("HISTORY003", "HISTORY002", "HISTORY001");
+    }
+
+    @Test
     void quantityMustBePositive() {
         assertThatThrownBy(() -> insertRaw(0, "10.00"))
                 .isInstanceOf(DataIntegrityViolationException.class)

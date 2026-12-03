@@ -7,6 +7,7 @@ import com.ticketing.booking.application.BookingQueryService;
 import com.ticketing.booking.application.BookingService;
 import com.ticketing.booking.domain.CustomerContact;
 import com.ticketing.customer.CustomerPrincipal;
+import com.ticketing.shared.PageResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -51,5 +53,14 @@ class BookingController {
     @GetMapping("/api/bookings/{reference}")
     BookingDetails get(@PathVariable String reference, @AuthenticationPrincipal CustomerPrincipal customer) {
         return queries.get(reference, customer.id());
+    }
+
+    /** The signed-in customer's bookings, newest first. */
+    @GetMapping("/api/me/bookings")
+    PageResponse<BookingDetails> myBookings(
+            @AuthenticationPrincipal CustomerPrincipal customer,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return queries.history(customer.id(), page, size);
     }
 }
