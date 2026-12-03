@@ -30,9 +30,9 @@ public class BookingService {
      * deduplication of repeated submissions in Stage 1 (docs/02-stage-1-plan.md §6.3).
      */
     @Transactional
-    public BookingDetails book(long eventId, long tierId, CustomerContact contact, int quantity) {
+    public BookingDetails book(long eventId, long tierId, long customerId, CustomerContact contact, int quantity) {
         TicketReservation reservation = inventory.reserve(eventId, tierId, quantity);
-        Booking booking = bookings.save(new Booking(BookingReference.generate(), eventId, tierId, contact, quantity,
+        Booking booking = bookings.save(new Booking(BookingReference.generate(), eventId, tierId, customerId, contact, quantity,
                 reservation.unitPrice(), clock.instant()));
         return BookingDetails.of(booking, reservation.event(), reservation.tier());
     }

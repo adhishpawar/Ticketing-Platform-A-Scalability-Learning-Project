@@ -28,6 +28,7 @@ class BookingConcurrencyIT extends ApiIntegrationTest {
     @BeforeEach
     void clean() {
         deleteAllData();
+        defaultCustomerId();   // register once, before threads book concurrently
     }
 
     @RepeatedTest(5)
@@ -91,7 +92,7 @@ class BookingConcurrencyIT extends ApiIntegrationTest {
             for (int i = 0; i < 20; i++) {
                 results.add(pool.submit(() -> {
                     start.await();
-                    return post("/api/events/" + eventId + "/bookings", BookingApiIT.bookingJson(tierId, "Racer", 1)).status();
+                    return customerPost("/api/events/" + eventId + "/bookings", BookingApiIT.bookingJson(tierId, "Racer", 1)).status();
                 }));
             }
             for (int capacity : new int[] {8, 6, 4, 12}) {
@@ -134,7 +135,7 @@ class BookingConcurrencyIT extends ApiIntegrationTest {
 
     private Outcome book(CountDownLatch start, long eventId, long tierId, int quantity) throws InterruptedException {
         start.await();
-        Response response = post("/api/events/" + eventId + "/bookings",
+        Response response = customerPost("/api/events/" + eventId + "/bookings",
                 BookingApiIT.bookingJson(tierId, "Racer", quantity));
         String code = response.body() != null && response.body().has("code")
                 ? response.body().get("code").asString() : null;

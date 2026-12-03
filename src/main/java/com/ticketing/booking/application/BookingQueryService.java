@@ -17,13 +17,17 @@ public class BookingQueryService {
         this.events = events;
     }
 
-    /** Malformed references are reported exactly like unknown ones, so the format is not revealed. */
+    /**
+     * One of the customer's own bookings. Malformed, unknown and other customers' references are all
+     * reported the same way, so nothing is revealed about bookings that are not theirs.
+     */
     @Transactional(readOnly = true)
-    public BookingDetails get(String reference) {
+    public BookingDetails get(String reference, long customerId) {
         if (!BookingReference.isWellFormed(reference)) {
             throw new BookingNotFoundException();
         }
         return bookings.findByReference(reference)
+                .filter(booking -> booking.getCustomerId() == customerId)
                 .map(booking -> BookingDetails.of(booking, events.summary(booking.getEventId()),
                         events.tier(booking.getPriceTierId())))
                 .orElseThrow(BookingNotFoundException::new);

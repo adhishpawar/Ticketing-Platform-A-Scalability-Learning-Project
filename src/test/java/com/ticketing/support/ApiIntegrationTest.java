@@ -67,6 +67,7 @@ public abstract class ApiIntegrationTest {
         jdbc.update("delete from performer");
         jdbc.update("delete from venue");
         jdbc.update("delete from category");
+        jdbc.update("delete from customer");
     }
 
     protected Response get(String path) {
@@ -79,6 +80,38 @@ public abstract class ApiIntegrationTest {
 
     protected Response adminPost(String path, Object body) {
         return send(asAdmin(request(path).POST(bodyOf(body)).header("Content-Type", "application/json")));
+    }
+
+    /** The customer every booking test signs in as, registered on first use after a cleanup. */
+    public static final String CUSTOMER_EMAIL = "test-customer@example.com";
+    public static final String CUSTOMER_NAME = "Test Customer";
+    public static final String CUSTOMER_PASSWORD = "correct-horse-battery";
+
+    protected long registerCustomer(String name, String email, String password) {
+        Response created = post("/api/customers", Map.of("name", name, "email", email, "password", password));
+        if (created.status() != 201) {
+            throw new IllegalStateException("customer registration failed: " + created);
+        }
+        return created.body().get("id").asLong();
+    }
+
+    protected long defaultCustomerId() {
+        List<Long> ids = jdbc.queryForList("select id from customer where email = ?", Long.class, CUSTOMER_EMAIL);
+        return ids.isEmpty() ? registerCustomer(CUSTOMER_NAME, CUSTOMER_EMAIL, CUSTOMER_PASSWORD) : ids.getFirst();
+    }
+
+    /** POST as the default customer (registered if needed). */
+    protected Response customerPost(String path, Object body) {
+        defaultCustomerId();
+        return customerPost(CUSTOMER_EMAIL, CUSTOMER_PASSWORD, path, body);
+    }
+
+    protected Response customerPost(String email, String password, String path, Object body) {
+        return send(withBasic(request(path).POST(bodyOf(body)).header("Content-Type", "application/json"), email, password));
+    }
+
+    protected Response customerGet(String email, String password, String path) {
+        return send(withBasic(request(path).GET(), email, password));
     }
 
     protected Response adminPut(String path, Object body) {
@@ -176,8 +209,12 @@ public abstract class ApiIntegrationTest {
     }
 
     private HttpRequest.Builder asAdmin(HttpRequest.Builder builder) {
+        return withBasic(builder, ADMIN_USER, ADMIN_PASSWORD);
+    }
+
+    private static HttpRequest.Builder withBasic(HttpRequest.Builder builder, String username, String password) {
         String token = Base64.getEncoder()
-                .encodeToString((ADMIN_USER + ":" + ADMIN_PASSWORD).getBytes(StandardCharsets.UTF_8));
+                .encodeToString((username + ":" + password).getBytes(StandardCharsets.UTF_8));
         return builder.header("Authorization", "Basic " + token);
     }
 

@@ -33,6 +33,7 @@ class BookingRepositoryIT {
 
     long eventId;
     long tierId;
+    static long customerId;
 
     @BeforeEach
     void setUp() {
@@ -42,6 +43,9 @@ class BookingRepositoryIT {
         jdbc.update("delete from event");
         jdbc.update("delete from venue");
         jdbc.update("delete from category");
+        jdbc.update("delete from customer");
+        customerId = jdbc.queryForObject(
+                "insert into customer (email, name, created_at) values ('ada@example.com', 'Ada', now()) returning id", Long.class);
         long categoryId = jdbc.queryForObject(
                 "insert into category (name, created_at) values ('Concerts', now()) returning id", Long.class);
         long venueId = jdbc.queryForObject(
@@ -91,6 +95,17 @@ class BookingRepositoryIT {
     }
 
     @Test
+    void customerMustExist() {
+        assertThatThrownBy(() -> jdbc.update("""
+                insert into booking (reference, event_id, price_tier_id, customer_id, customer_name, customer_email,
+                                     quantity, unit_price_amount, unit_price_currency, created_at)
+                values ('ABCDEFGH05', ?, ?, 987654321, 'x', 'x@example.com', 1, 1, 'EUR', now())
+                """, eventId, tierId))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("booking_customer_fk");
+    }
+
+    @Test
     void quantityMustBePositive() {
         assertThatThrownBy(() -> insertRaw(0, "10.00"))
                 .isInstanceOf(DataIntegrityViolationException.class)
@@ -107,22 +122,22 @@ class BookingRepositoryIT {
     @Test
     void contactDetailsAreRequired() {
         assertThatThrownBy(() -> jdbc.update("""
-                insert into booking (reference, event_id, price_tier_id, quantity, unit_price_amount, unit_price_currency, created_at)
-                values ('ABCDEFGH03', ?, ?, 1, 1, 'EUR', now())
-                """, eventId, tierId))
+                insert into booking (reference, event_id, price_tier_id, customer_id, quantity, unit_price_amount, unit_price_currency, created_at)
+                values ('ABCDEFGH03', ?, ?, ?, 1, 1, 'EUR', now())
+                """, eventId, tierId, customerId))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     private void insertRaw(int quantity, String price) {
         jdbc.update("""
-                insert into booking (reference, event_id, price_tier_id, customer_name, customer_email, quantity,
+                insert into booking (reference, event_id, price_tier_id, customer_id, customer_name, customer_email, quantity,
                                      unit_price_amount, unit_price_currency, created_at)
-                values ('ABCDEFGH09', ?, ?, 'x', 'x@example.com', ?, ?::numeric, 'EUR', now())
-                """, eventId, tierId, quantity, price);
+                values ('ABCDEFGH09', ?, ?, ?, 'x', 'x@example.com', ?, ?::numeric, 'EUR', now())
+                """, eventId, tierId, customerId, quantity, price);
     }
 
     private static Booking booking(String reference, long eventId, long tierId, int quantity) {
-        return new Booking(reference, eventId, tierId, new CustomerContact("Ada", "ada@example.com"), quantity,
+        return new Booking(reference, eventId, tierId, customerId, new CustomerContact("Ada", "ada@example.com"), quantity,
                 Money.of("12.50", "EUR"), NOW);
     }
 }
