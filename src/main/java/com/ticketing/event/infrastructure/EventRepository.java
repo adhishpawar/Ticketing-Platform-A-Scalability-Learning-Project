@@ -1,6 +1,8 @@
 package com.ticketing.event.infrastructure;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 
 import com.ticketing.event.domain.Event;
 import org.springframework.data.domain.Page;
@@ -22,6 +24,10 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             """,
             countQuery = "select count(e) from Event e where e.startsAt > :now")
     Page<Event> findUpcomingWithVenue(Instant now, Pageable pageable);
+
+    /** Events by id with venue and category, in no particular order (search loads its page this way). */
+    @Query("select e from Event e join fetch e.venue join fetch e.category where e.id in :ids")
+    List<Event> findWithVenueAndCategoryByIds(Collection<Long> ids);
 
     /** The same for one venue's events. */
     @Query(value = """
