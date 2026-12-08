@@ -40,6 +40,8 @@ class EventListStatementCountIT extends ApiIntegrationTest {
     static final int LIST_BOUND = 4;
     /** The venue page also checks that the venue exists. */
     static final int VENUE_PAGE_BOUND = 5;
+    /** Page ids + count + events with venue and category + tiers + performers. */
+    static final int SEARCH_BOUND = 5;
 
     @Autowired
     EntityManagerFactory entityManagerFactory;
@@ -97,6 +99,23 @@ class EventListStatementCountIT extends ApiIntegrationTest {
                     .isEqualTo(small);
             soft.assertThat(large).as("statements for a venue page of 20 events").isLessThanOrEqualTo(VENUE_PAGE_BOUND);
         });
+    }
+
+    /** Search: page ids, count, the events, their tiers, their performers: 5, whatever the page size or sort. */
+    @Test
+    void searchStatementCountDoesNotGrowWithPageSizeAndStaysWithinTheBound() {
+        for (String sort : List.of("date", "popularity")) {
+            String path = "/api/events/search?sort=" + sort;
+            long small = statementsFor(path + "&page=0&size=5");
+            long large = statementsFor(path + "&page=0&size=20");
+
+            SoftAssertions.assertSoftly(soft -> {
+                soft.assertThat(large)
+                        .as("search by %s: 20 events must cost what 5 cost (was %d for 5, %d for 20)", sort, small, large)
+                        .isEqualTo(small);
+                soft.assertThat(large).as("search by %s, page of 20", sort).isLessThanOrEqualTo(SEARCH_BOUND);
+            });
+        }
     }
 
     /** Behaviour guard for the refactor: what a list item contains and in which order. Must pass before and after. */

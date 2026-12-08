@@ -15,7 +15,8 @@ import jakarta.persistence.Table;
 
 /**
  * Tickets booked for one price tier of an event, payable at the door. Holds the event's and the
- * tier's ids only: those entities belong to the event module.
+ * tier's ids only: those entities belong to the event module. It belongs to a customer (customer
+ * module) and keeps the name and email as they were at booking time.
  */
 @Entity
 @Table(name = "booking")
@@ -33,6 +34,9 @@ public class Booking {
 
     @Column(name = "price_tier_id", nullable = false)
     private long priceTierId;
+
+    @Column(name = "customer_id", nullable = false)
+    private long customerId;
 
     @Embedded
     private CustomerContact contact;
@@ -52,13 +56,14 @@ public class Booking {
         // for JPA
     }
 
-    public Booking(String reference, long eventId, long priceTierId, CustomerContact contact, int quantity, Money unitPrice, Instant now) {
+    public Booking(String reference, long eventId, long priceTierId, long customerId, CustomerContact contact, int quantity, Money unitPrice, Instant now) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("quantity must be positive");
         }
         this.reference = Objects.requireNonNull(reference, "reference");
         this.eventId = eventId;
         this.priceTierId = priceTierId;
+        this.customerId = customerId;
         this.contact = Objects.requireNonNull(contact, "contact");
         this.quantity = quantity;
         this.unitPrice = Objects.requireNonNull(unitPrice, "unitPrice");
@@ -74,6 +79,7 @@ public class Booking {
     public String getReference() { return reference; }
     public long getEventId() { return eventId; }
     public long getPriceTierId() { return priceTierId; }
+    public long getCustomerId() { return customerId; }
     public CustomerContact getContact() { return contact; }
     public int getQuantity() { return quantity; }
     public Money getUnitPrice() { return unitPrice; }

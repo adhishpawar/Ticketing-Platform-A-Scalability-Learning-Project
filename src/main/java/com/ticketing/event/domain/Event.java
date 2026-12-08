@@ -54,6 +54,10 @@ public class Event {
     @JoinColumn(name = "venue_id", nullable = false)
     private Venue venue;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
+
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("sortOrder asc, id asc")
     private List<PriceTier> tiers = new ArrayList<>();
@@ -72,12 +76,13 @@ public class Event {
         // for JPA
     }
 
-    public Event(String name, String description, Instant startsAt, Venue venue, List<Performer> performers,
+    public Event(String name, String description, Instant startsAt, Venue venue, Category category, List<Performer> performers,
                  List<TierSpec> tiers, Instant now) {
         this.name = Objects.requireNonNull(name, "name");
         this.description = description;
         this.startsAt = Objects.requireNonNull(startsAt, "startsAt");
         this.venue = Objects.requireNonNull(venue, "venue");
+        this.category = Objects.requireNonNull(category, "category");
         this.createdAt = now;
         this.updatedAt = now;
         replacePerformers(performers);
@@ -88,7 +93,7 @@ public class Event {
      * Replaces the editable fields. Callers must hold the tier row locks
      * (PriceTierRepository#lockAllByEventId) before loading the event's tiers.
      */
-    public void update(String name, String description, Instant startsAt, Venue venue, List<Performer> performers,
+    public void update(String name, String description, Instant startsAt, Venue venue, Category category, List<Performer> performers,
                        List<TierSpec> tiers, Instant now) {
         if (hasStarted(now)) {
             throw new EventAlreadyStartedException(id);
@@ -99,6 +104,7 @@ public class Event {
         this.description = description;
         this.startsAt = Objects.requireNonNull(startsAt, "startsAt");
         this.venue = Objects.requireNonNull(venue, "venue");
+        this.category = Objects.requireNonNull(category, "category");
         this.updatedAt = now;
     }
 
@@ -193,6 +199,7 @@ public class Event {
     public String getDescription() { return description; }
     public Instant getStartsAt() { return startsAt; }
     public Venue getVenue() { return venue; }
+    public Category getCategory() { return category; }
     public List<PriceTier> getTiers() { return List.copyOf(tiers); }
     public List<EventPerformer> getPerformers() { return List.copyOf(performers); }
     public Instant getCreatedAt() { return createdAt; }

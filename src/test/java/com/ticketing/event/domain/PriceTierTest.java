@@ -16,10 +16,11 @@ class PriceTierTest {
 
     static final Instant NOW = Instant.parse("2026-06-01T12:00:00Z");
     static final Venue VENUE = new Venue("Hall", "Leeds", NOW);
+    static final Category CATEGORY = new Category("Concerts", NOW);
     static final Performer BAND = new Performer("The Band", NOW);
 
     static List<PriceTier> tiers(TierSpec... specs) {
-        Event event = new Event("Gig", null, NOW.plus(1, ChronoUnit.DAYS), VENUE, List.of(BAND), List.of(specs), NOW);
+        Event event = new Event("Gig", null, NOW.plus(1, ChronoUnit.DAYS), VENUE, CATEGORY, List.of(BAND), List.of(specs), NOW);
         return event.getTiers();
     }
 

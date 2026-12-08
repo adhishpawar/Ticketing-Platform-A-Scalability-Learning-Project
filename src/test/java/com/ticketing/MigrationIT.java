@@ -15,7 +15,7 @@ import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * Stage 1 data must survive the Stage 2 migrations (docs/05-stage-2-plan.md §4): database at V2,
+ * Stage 1 data must survive the Stage 2 and Stage 3 migrations (docs/05-stage-2-plan.md §4, docs/06-stage-3-plan.md §4): database at V2,
  * seeded the way Stage 1 left it, then migrated to the latest version.
  */
 class MigrationIT {
@@ -60,6 +60,24 @@ class MigrationIT {
                 assertThat(jdbc.queryForObject("select count(*) from booking where price_tier_id is null", Integer.class)).isZero();
                 assertThat(jdbc.queryForObject("select count(*) from booking", Integer.class)).isEqualTo(3);
 
+                // V6: every event has the backfilled category
+                assertThat(jdbc.queryForObject("select name from category", String.class)).isEqualTo("General");
+                assertThat(jdbc.queryForObject("select count(*) from event where category_id is null", Integer.class)).isZero();
+
+                // V7: one customer per distinct booking email, no password, every booking linked
+                assertThat(jdbc.queryForList("select email from customer order by email", String.class))
+                        .containsExactly("a@example.com", "c@example.com");
+                assertThat(jdbc.queryForObject("select name from customer where email = 'a@example.com'", String.class))
+                        .as("the name on the most recent booking, not the first alphabetically").isEqualTo("z new name");
+                assertThat(jdbc.queryForObject(
+                        "select created_at < now() - interval '1 day' from customer where email = 'a@example.com'", Boolean.class))
+                        .as("known since the first booking").isTrue();
+                assertThat(jdbc.queryForObject("select count(*) from customer where password_hash is not null", Integer.class)).isZero();
+                assertThat(jdbc.queryForObject("""
+                        select count(*) from booking b join customer c on c.id = b.customer_id
+                        where c.email = lower(b.customer_email)
+                        """, Integer.class)).isEqualTo(3);
+
                 // Old columns are gone
                 assertThat(jdbc.queryForObject("""
                         select count(*) from information_schema.columns
@@ -75,11 +93,11 @@ class MigrationIT {
         event(jdbc, "Empty", 50, 0, "15.00");
         jdbc.update("""
                 insert into booking (reference, event_id, customer_name, customer_email, quantity, unit_price_amount, unit_price_currency, created_at)
-                select 'REF' || e.id || 'A', e.id, 'a', 'a@example.com', 6, e.ticket_price_amount, 'EUR', now() from event e where e.name = 'Sold out'
+                select 'REF' || e.id || 'A', e.id, 'a old name', 'a@example.com', 6, e.ticket_price_amount, 'EUR', now() - interval '2 days' from event e where e.name = 'Sold out'
                 """);
         jdbc.update("""
                 insert into booking (reference, event_id, customer_name, customer_email, quantity, unit_price_amount, unit_price_currency, created_at)
-                select 'REF' || e.id || 'B', e.id, 'b', 'b@example.com', 4, e.ticket_price_amount, 'EUR', now() from event e where e.name = 'Sold out'
+                select 'REF' || e.id || 'B', e.id, 'z new name', 'A@Example.com', 4, e.ticket_price_amount, 'EUR', now() from event e where e.name = 'Sold out'
                 """);
         jdbc.update("""
                 insert into booking (reference, event_id, customer_name, customer_email, quantity, unit_price_amount, unit_price_currency, created_at)

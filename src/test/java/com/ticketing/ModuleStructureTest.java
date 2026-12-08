@@ -16,7 +16,7 @@ class ModuleStructureTest {
     @Test
     void detectsTheExpectedModules() {
         assertThat(MODULES.stream().map(module -> module.getIdentifier().toString()))
-                .containsExactlyInAnyOrder("booking", "event", "shared");
+                .containsExactlyInAnyOrder("booking", "customer", "event", "shared");
     }
 
     @Test

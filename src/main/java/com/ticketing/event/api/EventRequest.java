@@ -35,6 +35,7 @@ record EventRequest(
         @Size(max = 2000) String description,
         @NotNull @Future Instant startsAt,
         @NotNull Long venueId,
+        @NotNull Long categoryId,
         @NotEmpty @Size(max = Event.MAX_PERFORMERS) List<@NotNull Long> performerIds,
         @NotEmpty @Size(max = Event.MAX_TIERS) List<@NotNull @Valid TierRequest> tiers) {
 
@@ -79,6 +80,6 @@ record EventRequest(
                 .map(t -> new TierSpec(t.id(), t.name().strip(), new Money(t.price().amount(), t.price().currency()),
                         t.capacity()))
                 .toList();
-        return new EventDraft(name.strip(), description, startsAt, venueId, performerIds, specs);
+        return new EventDraft(name.strip(), description, startsAt, venueId, categoryId, performerIds, specs);
     }
 }

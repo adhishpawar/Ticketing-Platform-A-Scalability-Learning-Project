@@ -2,7 +2,7 @@
 
 A Java 21 + Spring Boot backend that **grows the way real products do**. Problems are allowed to emerge from changing requirements, data and traffic. None are planted. Each one is then measured, investigated and fixed with evidence.
 
-> **Status:** Stage 1 is complete. The healthy baseline was measured on 2026-10-21; see the [Stage 1 performance report](docs/stages/01-baseline.md). **Stage 2 (multi-venue platform) is complete** (2026-11-10): one real problem was measured and fixed (N+1 on the list endpoints, issue #9, 102 → 4 statements per page); see the [Stage 2 performance report](docs/stages/02-multi-venue.md). Next: Stage 3 (search, filtering and history at scale).
+> **Status:** Stage 1 is complete. The healthy baseline was measured on 2026-10-21; see the [Stage 1 performance report](docs/stages/01-baseline.md). **Stage 2 (multi-venue platform) is complete** (2026-11-10): one real problem was measured and fixed (N+1 on the list endpoints, issue #9, 102 → 4 statements per page); see the [Stage 2 performance report](docs/stages/02-multi-venue.md). Stage 3 (search, filtering and history at scale) is in progress.
 
 ---
 
@@ -123,6 +123,35 @@ curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json'   -d '{"name":
 curl -H 'Content-Type: application/json' -d '{"tierId":1,"customerName":"Ada","customerEmail":"ada@example.com","quantity":2}'   localhost:8080/api/events/1/bookings
 ```
 
+## Stage 3: Search, filtering and history (in progress)
+
+### Requirement
+
+*"Customers want to find events by city, date and category, and sort them by date or by popularity. Customers who book often want to see all their bookings, across the years, in one place."*
+
+### Scope
+
+- **Customers** have accounts (email and password, HTTP Basic). Bookings belong to a customer; the booking keeps the name and email as they were at booking time.
+- **Categories**: one per event.
+- **Search** upcoming events by city, date range and category, sorted by date or by popularity (tickets sold in the last 30 days), with stable paging.
+- **History**: a customer's own bookings, newest first.
+- Earlier data is migrated (V6–V8): existing events get a "General" category; one customer is created per distinct booking email, without a password. These accounts cannot sign in yet: registering with such an email returns 409 until email verification exists.
+
+### APIs (changes from Stage 2)
+
+| Method | Path | Change |
+|---|---|---|
+| POST | `/api/customers` | New: register (name, email, password of at least 12 characters and at most 72 bytes) |
+| GET | `/api/bookings/{reference}` | **Breaking:** requires sign-in; only the customer who made the booking can see it (others get 404) |
+| GET | `/api/events/search?city&from&to&category&sort=date\|popularity&page&size` | New: search upcoming events (city ignores case; dates are UTC days, inclusive) |
+| GET | `/api/me/bookings?page&size` | New: the signed-in customer's bookings, newest first |
+| POST | `/api/events/{id}/bookings` | **Breaking:** requires a signed-in customer; the body is now `{tierId, quantity}` |
+| GET | `/api/events`, `/api/events/{id}`, `/api/venues/{id}/events` | Add `category` |
+| POST | `/api/admin/categories` | New |
+| POST / PUT | `/api/admin/events[/{id}]` | Require `categoryId` |
+
+This is a breaking API change (decision S3-D7); the project is pre-1.0 with no external clients. Plan: [docs/06-stage-3-plan.md](docs/06-stage-3-plan.md).
+
 ### Tech stack
 
 The versions were checked on 2026-10-21; `docs/02-stage-1-plan.md` §0.2 records the sources.
@@ -169,16 +198,19 @@ docker compose up -d postgres
 ```
 
 - API: `http://localhost:${SERVER_PORT}`. Operational endpoints: `http://localhost:${MANAGEMENT_PORT}/actuator/health`.
-- Admin endpoints use HTTP Basic with `ADMIN_USERNAME` / `ADMIN_PASSWORD` from `.env`.
+- Admin endpoints use HTTP Basic with `ADMIN_USERNAME` / `ADMIN_PASSWORD` from `.env`. Customers sign in with HTTP Basic using the email and password they registered.
 
 ```bash
-# create an event (admin)
-curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json' \
-  -d '{"name":"Jazz night","startsAt":"2027-01-15T20:00:00Z","capacity":200,"ticketPrice":{"amount":"18.00","currency":"EUR"}}' \
-  localhost:8080/api/admin/events
-# book (public)
-curl -H 'Content-Type: application/json' -d '{"customerName":"Ada","customerEmail":"ada@example.com","quantity":2}' \
-  localhost:8080/api/events/1/bookings
+# admin: a venue, a category, a performer, then an event with two tiers
+curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json' -d '{"name":"Blue Hall","city":"Leeds"}' localhost:8080/api/admin/venues
+curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json' -d '{"name":"Concerts"}' localhost:8080/api/admin/categories
+curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json' -d '{"name":"The Band"}' localhost:8080/api/admin/performers
+curl -u admin:$ADMIN_PASSWORD -H 'Content-Type: application/json'   -d '{"name":"Jazz night","startsAt":"2027-01-15T20:00:00Z","venueId":1,"categoryId":1,"performerIds":[1],"tiers":[{"name":"Standing","price":{"amount":"18.00","currency":"EUR"},"capacity":200},{"name":"VIP","price":{"amount":"60.00","currency":"EUR"},"capacity":20}]}'   localhost:8080/api/admin/events
+# customer: register, search, book a tier, see the history
+curl -H 'Content-Type: application/json' -d '{"name":"Ada","email":"ada@example.com","password":"a-long-enough-password"}' localhost:8080/api/customers
+curl 'localhost:8080/api/events/search?city=Leeds&sort=popularity'
+curl -u ada@example.com:a-long-enough-password -H 'Content-Type: application/json' -d '{"tierId":1,"quantity":2}' localhost:8080/api/events/1/bookings
+curl -u ada@example.com:a-long-enough-password localhost:8080/api/me/bookings
 ```
 
 ### Tests

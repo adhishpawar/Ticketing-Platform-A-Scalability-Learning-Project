@@ -20,7 +20,7 @@ class BookingApiIT extends ApiIntegrationTest {
     void customerBooksTicketsAndLooksUpTheBooking() {
         long eventId = createEvent("Jazz night", daysFromNow(7), 100);
 
-        Response booked = post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada Lovelace", 3));
+        Response booked = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada Lovelace", 3));
 
         assertThat(booked.status()).isEqualTo(201);
         String reference = booked.body().get("reference").asString();
@@ -30,9 +30,10 @@ class BookingApiIT extends ApiIntegrationTest {
         assertThat(booked.body().get("unitPrice").get("amount").decimalValue()).isEqualByComparingTo("25.00");
         assertThat(booked.body().get("totalPrice").get("amount").decimalValue()).isEqualByComparingTo("75.00");
 
-        Response lookup = get("/api/bookings/" + reference);
+        Response lookup = lookUp("/api/bookings/" + reference);
         assertThat(lookup.status()).isEqualTo(200);
-        assertThat(lookup.body().get("customerName").asString()).isEqualTo("Ada Lovelace");
+        assertThat(lookup.body().get("customerName").asString()).as("name comes from the account").isEqualTo(CUSTOMER_NAME);
+        assertThat(lookup.body().get("customerEmail").asString()).isEqualTo(CUSTOMER_EMAIL);
         assertThat(lookup.body().get("event").get("id").asLong()).isEqualTo(eventId);
         assertThat(lookup.body().get("event").get("name").asString()).isEqualTo("Jazz night");
         assertThat(lookup.body().get("tier").get("id").asLong()).isEqualTo(tierIdOf(eventId));
@@ -44,22 +45,22 @@ class BookingApiIT extends ApiIntegrationTest {
     @Test
     void bookingKeepsThePriceAtTheTimeOfBooking() {
         long eventId = createEvent("Gig", daysFromNow(7), 100);
-        String reference = post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 2))
+        String reference = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 2))
                 .body().get("reference").asString();
 
         adminPut("/api/admin/events/" + eventId, eventJson("Gig", daysFromNow(7),
                 List.of(tierJson(tierIdOf(eventId), "General admission", "99.00", 100))));
 
-        assertThat(get("/api/bookings/" + reference).body().get("totalPrice").get("amount").decimalValue())
+        assertThat(lookUp("/api/bookings/" + reference).body().get("totalPrice").get("amount").decimalValue())
                 .isEqualByComparingTo("50.00");
     }
 
     @Test
     void cannotBookMoreThanAvailable() {
         long eventId = createEvent("Small room", daysFromNow(3), 4);
-        post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 3));
+        customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 3));
 
-        Response response = post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Bob", 2));
+        Response response = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Bob", 2));
 
         assertThat(response.status()).isEqualTo(409);
         assertThat(response.body().get("code").asString()).isEqualTo("TICKETS_UNAVAILABLE");
@@ -73,7 +74,7 @@ class BookingApiIT extends ApiIntegrationTest {
         long eventId = createEvent("Gig", daysFromNow(3), 10);
         jdbc.update("update event set starts_at = now() - interval '1 minute' where id = ?", eventId);
 
-        Response response = post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 1));
+        Response response = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 1));
 
         assertThat(response.status()).isEqualTo(409);
         assertThat(response.body().get("code").asString()).isEqualTo("BOOKING_CLOSED");
@@ -82,7 +83,7 @@ class BookingApiIT extends ApiIntegrationTest {
 
     @Test
     void bookingUnknownEventIs404() {
-        Response response = post("/api/events/987654/bookings", bookingJson(1L, "Ada", 1));
+        Response response = customerPost("/api/events/987654/bookings", bookingJson(1L, "Ada", 1));
 
         assertThat(response.status()).isEqualTo(404);
         assertThat(response.body().get("code").asString()).isEqualTo("EVENT_NOT_FOUND");
@@ -92,14 +93,14 @@ class BookingApiIT extends ApiIntegrationTest {
     void rejectsInvalidBookingRequests() {
         long eventId = createEvent("Gig", daysFromNow(3), 100);
 
-        Response response = post("/api/events/" + eventId + "/bookings",
-                Map.of("tierId", tierIdOf(eventId), "customerName", "", "customerEmail", "not-an-email", "quantity", 11));
+        Response response = customerPost("/api/events/" + eventId + "/bookings",
+                Map.of("tierId", tierIdOf(eventId), "quantity", 11));
 
         assertThat(response.status()).isEqualTo(400);
         assertThat(response.body().get("code").asString()).isEqualTo("VALIDATION_FAILED");
         assertThat(response.body().get("errors").findValuesAsString("field"))
-                .containsExactlyInAnyOrder("customerName", "customerEmail", "quantity");
-        assertThat(post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 0)).status()).isEqualTo(400);
+                .containsExactly("quantity");
+        assertThat(customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 0)).status()).isEqualTo(400);
         assertThat(ticketsBooked(eventId)).isZero();
     }
 
@@ -108,8 +109,8 @@ class BookingApiIT extends ApiIntegrationTest {
         // Documented Stage 1 behaviour (plan §6.3): no deduplication of repeated submissions.
         long eventId = createEvent("Gig", daysFromNow(3), 100);
 
-        Response first = post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 2));
-        Response second = post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 2));
+        Response first = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 2));
+        Response second = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 2));
 
         assertThat(first.status()).isEqualTo(201);
         assertThat(second.status()).isEqualTo(201);
@@ -118,9 +119,29 @@ class BookingApiIT extends ApiIntegrationTest {
     }
 
     @Test
+    void aBookingIsVisibleOnlyToTheCustomerWhoMadeIt() {
+        long eventId = createEvent("Gig", daysFromNow(3), 10);
+        String reference = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 1))
+                .body().get("reference").asString();
+        registerCustomer("Someone Else", "someone-else@example.com", "another-long-password");
+
+        assertThat(get("/api/bookings/" + reference).status()).as("anonymous").isEqualTo(401);
+        Response other = customerGet("someone-else@example.com", "another-long-password", "/api/bookings/" + reference);
+        assertThat(other.status()).as("another customer cannot tell it exists").isEqualTo(404);
+        assertThat(other.body().get("code").asString()).isEqualTo("BOOKING_NOT_FOUND");
+        assertThat(lookUp("/api/bookings/" + reference).status()).as("the owner").isEqualTo(200);
+    }
+
+    /** GET as the default customer. */
+    private Response lookUp(String path) {
+        return customerGet(CUSTOMER_EMAIL, CUSTOMER_PASSWORD, path);
+    }
+
+    @Test
     void unknownAndMalformedReferencesAreBoth404() {
-        assertThat(get("/api/bookings/ABCDEFGH01").status()).isEqualTo(404);
-        Response malformed = get("/api/bookings/nope");
+        defaultCustomerId();
+        assertThat(lookUp("/api/bookings/ABCDEFGH01").status()).isEqualTo(404);
+        Response malformed = lookUp("/api/bookings/nope");
         assertThat(malformed.status()).isEqualTo(404);
         assertThat(malformed.body().get("code").asString()).isEqualTo("BOOKING_NOT_FOUND");
     }
@@ -133,9 +154,9 @@ class BookingApiIT extends ApiIntegrationTest {
                 tierJson(standing, "Standing", "20", 1), tierJson(null, "VIP", "80", 3))));
         long vip = jdbc.queryForObject("select id from price_tier where event_id = ? and name = 'VIP'", Long.class, eventId);
 
-        assertThat(post("/api/events/" + eventId + "/bookings", bookingJson(standing, "Ada", 1)).status()).isEqualTo(201);
-        Response soldOut = post("/api/events/" + eventId + "/bookings", bookingJson(standing, "Bob", 1));
-        Response vipBooked = post("/api/events/" + eventId + "/bookings", bookingJson(vip, "Cy", 2));
+        assertThat(customerPost("/api/events/" + eventId + "/bookings", bookingJson(standing, "Ada", 1)).status()).isEqualTo(201);
+        Response soldOut = customerPost("/api/events/" + eventId + "/bookings", bookingJson(standing, "Bob", 1));
+        Response vipBooked = customerPost("/api/events/" + eventId + "/bookings", bookingJson(vip, "Cy", 2));
 
         assertThat(soldOut.status()).isEqualTo(409);
         assertThat(soldOut.body().get("code").asString()).isEqualTo("TICKETS_UNAVAILABLE");
@@ -152,7 +173,7 @@ class BookingApiIT extends ApiIntegrationTest {
         long eventId = createEvent("Gig", daysFromNow(3), 10);
         long otherEvent = createEvent("Other", daysFromNow(3), 10);
 
-        Response response = post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(otherEvent), "Ada", 1));
+        Response response = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(otherEvent), "Ada", 1));
 
         assertThat(response.status()).isEqualTo(404);
         assertThat(response.body().get("code").asString()).isEqualTo("TIER_NOT_FOUND");
@@ -163,11 +184,45 @@ class BookingApiIT extends ApiIntegrationTest {
     void tierIdIsRequired() {
         long eventId = createEvent("Gig", daysFromNow(3), 10);
 
-        Response response = post("/api/events/" + eventId + "/bookings",
-                Map.of("customerName", "Ada", "customerEmail", "ada@example.com", "quantity", 1));
+        Response response = customerPost("/api/events/" + eventId + "/bookings",
+                Map.of("quantity", 1));
 
         assertThat(response.status()).isEqualTo(400);
         assertThat(response.body().get("errors").findValuesAsString("field")).containsExactly("tierId");
+    }
+
+    @Test
+    void bookingRequiresASignedInCustomer() {
+        long eventId = createEvent("Gig", daysFromNow(3), 10);
+
+        Response anonymous = post("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 1));
+        Response wrongPassword = customerPost(CUSTOMER_EMAIL, "not-the-password", "/api/events/" + eventId + "/bookings",
+                bookingJson(tierIdOf(eventId), "Ada", 1));
+
+        assertThat(anonymous.status()).isEqualTo(401);
+        assertThat(wrongPassword.status()).isEqualTo(401);
+        assertThat(ticketsBooked(eventId)).isZero();
+    }
+
+    @Test
+    void theAdminCannotBookAsACustomer() {
+        long eventId = createEvent("Gig", daysFromNow(3), 10);
+
+        Response response = customerPost(ADMIN_USER, ADMIN_PASSWORD, "/api/events/" + eventId + "/bookings",
+                bookingJson(tierIdOf(eventId), "Admin", 1));
+
+        assertThat(response.status()).isEqualTo(403);
+    }
+
+    @Test
+    void theBookingBelongsToTheSignedInCustomer() {
+        long eventId = createEvent("Gig", daysFromNow(3), 10);
+
+        String reference = customerPost("/api/events/" + eventId + "/bookings", bookingJson(tierIdOf(eventId), "Ada", 1))
+                .body().get("reference").asString();
+
+        assertThat(jdbc.queryForObject("select customer_id from booking where reference = ?", Long.class, reference))
+                .isEqualTo(defaultCustomerId());
     }
 
     private int ticketsBooked(long eventId) {
@@ -180,7 +235,7 @@ class BookingApiIT extends ApiIntegrationTest {
     }
 
     static Map<String, Object> bookingJson(long tierId, String name, int quantity) {
-        return Map.of("tierId", tierId, "customerName", name, "customerEmail", "customer@example.com",
-                "quantity", quantity);
+        // {@code name} only labels the attempt in the test: since Stage 3 the name comes from the account.
+        return Map.of("tierId", tierId, "quantity", quantity);
     }
 }
