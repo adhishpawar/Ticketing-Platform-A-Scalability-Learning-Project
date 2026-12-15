@@ -15,10 +15,32 @@
 --   performers   1..4 per event (1 + event_id % 4), distinct within an event, billing order 0..3
 --   fill         past events 85 %; upcoming falls linearly from 70 % (soonest) to 5 % (180 days out)
 --   quantity     per booking cycles 1,2,2,3,1,2,4,2,3,2 (mean 2.2) => about 0.9 M bookings
+--   categories   12 ('Category 1'..'Category 12'); event e is in category 1 + e % 12
+--   customers    1,000 ('customer<k>@example.com', all with the password given as psql variable pw,
+--                hashed with BCrypt here, in the database). Booking n belongs to customer 1 + (n-1) % 1000,
+--                so k6 can work out who owns any booking it looks up.
 --   reference    10 characters: n written in base 32 with the booking-reference alphabet
 --                (0123456789ABCDEFGHJKMNPQRSTVWXYZ), zero-padded. Unique by construction, and k6
 --                can recompute any seeded reference from n. (Dataset A's md5 prefix would collide
 --                at this size.)
+
+-- Run with:  psql -v pw=<the load-test password> ...  (loadtest/run.sh does)
+create extension if not exists pgcrypto;
+
+-- Categories -----------------------------------------------------------------------------------
+insert into category (name, created_at)
+select 'Category ' || n, now() - interval '400 days'
+from generate_series(1, 12) as n
+order by n;
+
+-- Customers: one shared password, hashed once (the hash is salted, so computed once and reused) --
+with hash as (
+    select '{bcrypt}' || crypt(:'pw', gen_salt('bf', 10)) as value
+)
+insert into customer (email, name, password_hash, created_at)
+select 'customer' || n || '@example.com', 'Customer ' || n, hash.value, now() - interval '400 days'
+from generate_series(1, 1000) as n, hash
+order by n;
 
 -- Venues ---------------------------------------------------------------------------------------
 insert into venue (name, city, created_at)
@@ -42,8 +64,9 @@ numbered as (
            (e - 1) / 200 as k
     from generate_series(1, 20000) as e
 )
-insert into event (venue_id, name, description, starts_at, created_at, updated_at)
+insert into event (venue_id, category_id, name, description, starts_at, created_at, updated_at)
 select n.venue_id,
+       1 + n.event_id % 12,
        'Event ' || n.event_id,
        'Platform dataset event #' || n.event_id,
        anchor.day
@@ -103,14 +126,15 @@ kept as (
     from cumulative k
     where running_tickets <= target_tickets
 )
-insert into booking (reference, event_id, price_tier_id, customer_name, customer_email, quantity,
+insert into booking (reference, event_id, price_tier_id, customer_id, customer_name, customer_email, quantity,
                      unit_price_amount, unit_price_currency, created_at)
 select (select string_agg(substr('0123456789ABCDEFGHJKMNPQRSTVWXYZ', 1 + ((n >> (5 * p)) & 31)::int, 1), '' order by p desc)
         from generate_series(0, 9) as p),
        id,
        tier_id,
-       'Seed Customer ' || n,
-       'seed' || n || '@example.com',
+       1 + (n - 1) % 1000,
+       'Customer ' || (1 + (n - 1) % 1000),
+       'customer' || (1 + (n - 1) % 1000) || '@example.com',
        quantity,
        price_amount,
        price_currency,

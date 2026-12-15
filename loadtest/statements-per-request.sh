@@ -4,8 +4,8 @@
 #   For each endpoint: reset pg_stat_statements, send K sequential requests, read how many SQL
 #   statements the database executed, divide. Sequential and alone, so nothing else is counted.
 #
-# Usage: loadtest/statements-per-request.sh <A|B> <out-file.md> [requests-per-endpoint=50]
-#   A: dataset A (seed-dataset-a.sql)   B: dataset B (seed-stage2.sql). The database is reset and seeded.
+# Usage: loadtest/statements-per-request.sh B <out-file.md> [requests-per-endpoint=50]
+#   B: dataset B (seed-stage2.sql). The database is reset and seeded. (Dataset A predates customers.)
 # Output: a Markdown table. Compare with the plan's PREDICTION (about 2 statements per list request
 # in Stage 1; about 60 for a page of 20 events with lazy associations in Stage 2).
 set -euo pipefail
@@ -13,9 +13,10 @@ export MSYS_NO_PATHCONV=1
 
 cd "$(dirname "$0")/.."
 DATASET="$1"; OUT="$2"; K="${3:-50}"
-case "$DATASET" in A) SEED=loadtest/data/seed-dataset-a.sql ;; B) SEED=loadtest/data/seed-stage2.sql ;; *) echo "A|B" >&2; exit 2 ;; esac
+case "$DATASET" in B) SEED=loadtest/data/seed-stage2.sql ;; *) echo "only dataset B is supported" >&2; exit 2 ;; esac
 
 set -a; . ./.env; set +a
+LOADTEST_PASSWORD="${LOADTEST_PASSWORD:-loadtest-password}"
 COMPOSE="docker compose --profile loadtest"
 PSQL="docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -q -U $POSTGRES_USER -d $POSTGRES_DB"
 mkdir -p "$(dirname "$OUT")"
@@ -25,15 +26,17 @@ $COMPOSE build -q app
 $COMPOSE up -d --wait postgres
 DIAGNOSTICS_DIR="./results/diagnostics" $COMPOSE up -d --wait --force-recreate app
 $PSQL < loadtest/data/reset.sql
-$PSQL < "$SEED"
+$PSQL -v pw="$LOADTEST_PASSWORD" < "$SEED"
 $PSQL -c "vacuum analyze"
 $PSQL -c "create extension if not exists pg_stat_statements"
 
 APP="docker compose exec -T app bash -c"
-http() {   # http <method> <path> [json-body]: status line only, inside the app container
+basic() { printf '%s' "$1:$LOADTEST_PASSWORD" | base64 | tr -d '\n'; }   # basic <email>: Basic credentials
+http() {   # http <method> <path> [json-body] [email]: status line only, inside the app container
+  auth=''; [ -n "${4:-}" ] && auth="Authorization: Basic $(basic "$4")\r\n"
   $APP "exec 3<>/dev/tcp/localhost/8080
         body='${3:-}'
-        printf '%s %s HTTP/1.0\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: %s\r\n\r\n%s' '$1' '$2' \"\${#body}\" \"\$body\" >&3
+        printf '%s %s HTTP/1.0\r\nHost: localhost\r\n${auth}Content-Type: application/json\r\nContent-Length: %s\r\n\r\n%s' '$1' '$2' \"\${#body}\" \"\$body\" >&3
         head -1 <&3" > /dev/null
 }
 calls() {
@@ -47,11 +50,13 @@ EVENT=$($PSQL -At -c "select id from event where starts_at > now() order by star
 TIER=$($PSQL -At -c "select id from price_tier where event_id = $EVENT order by sort_order limit 1")
 VENUE=$($PSQL -At -c "select venue_id from event where id = $EVENT")
 REF=$($PSQL -At -c "select reference from booking order by id limit 1")
+OWNER=$($PSQL -At -c "select c.email from booking b join customer c on c.id = b.customer_id order by b.id limit 1")
+BUYER=customer1@example.com
 
-measure() {   # measure <label> <method> <path> [body]
-  http "$2" "$3" "${4:-}"   # warm-up request (class loading, first-use plans)
+measure() {   # measure <label> <method> <path> [body] [email]
+  http "$2" "$3" "${4:-}" "${5:-}"   # warm-up request (class loading, first-use plans)
   $PSQL -c "select pg_stat_statements_reset()" > /dev/null
-  for _ in $(seq 1 "$K"); do http "$2" "$3" "${4:-}"; done
+  for _ in $(seq 1 "$K"); do http "$2" "$3" "${4:-}" "${5:-}"; done
   local n; n=$(calls)
   awk -v label="$1" -v k="$K" -v n="$n" 'BEGIN { printf "| `%s` | %d | %d | %.1f |\n", label, k, n, n / k }'
 }
@@ -66,9 +71,9 @@ measure() {   # measure <label> <method> <path> [body]
   measure "GET /api/events?size=20" GET "/api/events?page=0&size=20"
   measure "GET /api/events/{id}" GET "/api/events/$EVENT"
   measure "GET /api/venues/{id}/events?size=20" GET "/api/venues/$VENUE/events?page=0&size=20"
-  measure "GET /api/bookings/{reference}" GET "/api/bookings/$REF"
+  measure "GET /api/bookings/{reference}" GET "/api/bookings/$REF" "" "$OWNER"
   measure "POST /api/events/{id}/bookings" POST "/api/events/$EVENT/bookings" \
-    "{\"tierId\":$TIER,\"customerName\":\"Probe\",\"customerEmail\":\"probe@example.com\",\"quantity\":1}"
+    "{\"tierId\":$TIER,\"quantity\":1}" "$BUYER"
 } > "$OUT"
 
 $COMPOSE stop app > /dev/null
