@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "mode": "same",
+      "round": 1,
+      "requests": 100,
+      "accepted": 23,
+      "rejected": 77,
+      "other": 0,
+      "booked": 50,
+      "capacity_total": 50,
+      "p50": 6724.645,
+      "p95": 7332.815,
+      "p99": 7372.5738,
+      "max": 7374.93,
+      "peak_lock_waits": 9,
+      "lock_samples": 31,
+      "acquire_max_ms": 2574.9271679999997,
+      "hold_max_ms": 2198.0,
+      "checks": {
+        "no_5xx_or_other": true,
+        "no_overbooking": true,
+        "db_counter_equals_accepted_qty": true,
+        "db_rows_equal_counter": true,
+        "every_accepted_ref_in_db": true,
+        "rejected_created_no_rows": true,
+        "rejections_are_capacity": true,
+        "capacity_used_before_rejecting": true
+      }
+    },
+    {
+      "mode": "spread",
+      "round": 1,
+      "requests": 100,
+      "accepted": 100,
+      "rejected": 0,
+      "other": 0,
+      "booked": 250,
+      "capacity_total": 5000,
+      "p50": 4558.629999999999,
+      "p95": 5118.016,
+      "p99": 5126.6185000000005,
+      "max": 5129.44,
+      "peak_lock_waits": 0,
+      "lock_samples": 37,
+      "acquire_max_ms": 2574.9271679999997,
+      "hold_max_ms": 2198.0,
+      "checks": {
+        "no_5xx_or_other": true,
+        "no_overbooking": true,
+        "db_counter_equals_accepted_qty": true,
+        "db_rows_equal_counter": true,
+        "every_accepted_ref_in_db": true,
+        "rejected_created_no_rows": true,
+        "rejections_are_capacity": true,
+        "capacity_used_before_rejecting": true
+      }
+    }
+  ],
+  "failures": []
+}

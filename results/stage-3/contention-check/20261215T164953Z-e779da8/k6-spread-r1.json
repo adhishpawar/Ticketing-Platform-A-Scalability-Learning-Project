@@ -1,0 +1,678 @@
+{
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max",
+      "count"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": false
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 30970.149106
+  },
+  "metrics": {
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 8,
+        "min": 0,
+        "max": 100
+      }
+    },
+    "http_req_duration{name:book}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 5126.61951706,
+        "max": 5129.439637,
+        "count": 100,
+        "avg": 3891.614372210001,
+        "min": 644.011791,
+        "med": 4558.628441000001,
+        "p(90)": 5062.0049893000005,
+        "p(95)": 5118.0127172
+      },
+      "thresholds": {
+        "max>=0": {
+          "ok": true
+        }
+      }
+    },
+    "data_received": {
+      "contains": "data",
+      "values": {
+        "count": 195364,
+        "rate": 6308.138825271305
+      },
+      "type": "counter"
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "passes": 0,
+        "fails": 303,
+        "rate": 0
+      }
+    },
+    "http_reqs": {
+      "contains": "default",
+      "values": {
+        "count": 303,
+        "rate": 9.783614504500346
+      },
+      "type": "counter"
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 23.786393160000003,
+        "max": 24.722808,
+        "count": 303,
+        "avg": 1.4684243102310228,
+        "min": 0,
+        "med": 0,
+        "p(90)": 4.687208600000002,
+        "p(95)": 6.165798899999999
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 5120.019150640001,
+        "max": 5126.446515,
+        "count": 303,
+        "avg": 1349.1843361287135,
+        "min": 3.874865,
+        "med": 180.130904,
+        "p(90)": 4905.8734624,
+        "p(95)": 5037.623632
+      }
+    },
+    "bookings_unexpected": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0,
+        "count": 303
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "values": {
+        "max": 5129.439637,
+        "count": 303,
+        "avg": 1352.7617210528056,
+        "min": 4.127526,
+        "med": 180.729819,
+        "p(90)": 4907.95189,
+        "p(95)": 5039.742272,
+        "p(99)": 5122.9685793
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "iterations": {
+      "values": {
+        "rate": 3.228915678052919,
+        "count": 100
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 0.146101,
+        "med": 0.61554,
+        "p(90)": 1.0108748,
+        "p(95)": 1.5277914,
+        "p(99)": 19.927127900000066,
+        "max": 554.204031,
+        "count": 303,
+        "avg": 3.0981588877887782
+      }
+    },
+    "vus_max": {
+      "contains": "default",
+      "values": {
+        "value": 100,
+        "min": 100,
+        "max": 100
+      },
+      "type": "gauge"
+    },
+    "bookings_accepted": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 100,
+        "rate": 3.228915678052919
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration": {
+      "contains": "time",
+      "values": {
+        "max": 5129.439637,
+        "count": 303,
+        "avg": 1352.7617210528056,
+        "min": 4.127526,
+        "med": 180.729819,
+        "p(90)": 4907.95189,
+        "p(95)": 5039.742272,
+        "p(99)": 5122.9685793
+      },
+      "type": "trend"
+    },
+    "bookings_rejected": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 0,
+        "rate": 0
+      },
+      "thresholds": {
+        "count>=0": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 1.6699588,
+        "p(95)": 1.8476659999999998,
+        "p(99)": 2.0851368200000002,
+        "max": 2.230814,
+        "count": 303,
+        "avg": 0.47922603630363025,
+        "min": 0.011031,
+        "med": 0.052935
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "rate": 2779.6766397654164,
+        "count": 86087
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 9562.952279000001,
+        "p(90)": 10091.9001709,
+        "p(95)": 10138.2090592,
+        "p(99)": 10150.072288809999,
+        "max": 10159.896733,
+        "count": 100,
+        "avg": 8893.119800259998,
+        "min": 5604.284896
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "count": 303,
+        "avg": 1.5328866732673272,
+        "min": 0.003033,
+        "med": 0.009409,
+        "p(90)": 4.8320644,
+        "p(95)": 6.230231999999999,
+        "p(99)": 23.844115000000002,
+        "max": 24.815128
+      }
+    }
+  },
+  "setup_data": {
+    "startAt": 1797353505965,
+    "targets": [
+      {
+        "eventId": 2,
+        "tierId": 2
+      },
+      {
+        "eventId": 3,
+        "tierId": 3
+      },
+      {
+        "tierId": 4,
+        "eventId": 4
+      },
+      {
+        "eventId": 5,
+        "tierId": 5
+      },
+      {
+        "eventId": 6,
+        "tierId": 6
+      },
+      {
+        "tierId": 7,
+        "eventId": 7
+      },
+      {
+        "eventId": 8,
+        "tierId": 8
+      },
+      {
+        "eventId": 9,
+        "tierId": 9
+      },
+      {
+        "eventId": 10,
+        "tierId": 10
+      },
+      {
+        "tierId": 11,
+        "eventId": 11
+      },
+      {
+        "tierId": 12,
+        "eventId": 12
+      },
+      {
+        "eventId": 13,
+        "tierId": 13
+      },
+      {
+        "eventId": 14,
+        "tierId": 14
+      },
+      {
+        "eventId": 15,
+        "tierId": 15
+      },
+      {
+        "eventId": 16,
+        "tierId": 16
+      },
+      {
+        "eventId": 17,
+        "tierId": 17
+      },
+      {
+        "eventId": 18,
+        "tierId": 18
+      },
+      {
+        "eventId": 19,
+        "tierId": 19
+      },
+      {
+        "eventId": 20,
+        "tierId": 20
+      },
+      {
+        "tierId": 21,
+        "eventId": 21
+      },
+      {
+        "eventId": 22,
+        "tierId": 22
+      },
+      {
+        "eventId": 23,
+        "tierId": 23
+      },
+      {
+        "eventId": 24,
+        "tierId": 24
+      },
+      {
+        "tierId": 25,
+        "eventId": 25
+      },
+      {
+        "tierId": 26,
+        "eventId": 26
+      },
+      {
+        "eventId": 27,
+        "tierId": 27
+      },
+      {
+        "eventId": 28,
+        "tierId": 28
+      },
+      {
+        "eventId": 29,
+        "tierId": 29
+      },
+      {
+        "eventId": 30,
+        "tierId": 30
+      },
+      {
+        "tierId": 31,
+        "eventId": 31
+      },
+      {
+        "eventId": 32,
+        "tierId": 32
+      },
+      {
+        "eventId": 33,
+        "tierId": 33
+      },
+      {
+        "eventId": 34,
+        "tierId": 34
+      },
+      {
+        "eventId": 35,
+        "tierId": 35
+      },
+      {
+        "tierId": 36,
+        "eventId": 36
+      },
+      {
+        "eventId": 37,
+        "tierId": 37
+      },
+      {
+        "eventId": 38,
+        "tierId": 38
+      },
+      {
+        "eventId": 39,
+        "tierId": 39
+      },
+      {
+        "eventId": 40,
+        "tierId": 40
+      },
+      {
+        "eventId": 41,
+        "tierId": 41
+      },
+      {
+        "eventId": 42,
+        "tierId": 42
+      },
+      {
+        "eventId": 43,
+        "tierId": 43
+      },
+      {
+        "eventId": 44,
+        "tierId": 44
+      },
+      {
+        "eventId": 45,
+        "tierId": 45
+      },
+      {
+        "eventId": 46,
+        "tierId": 46
+      },
+      {
+        "eventId": 47,
+        "tierId": 47
+      },
+      {
+        "eventId": 48,
+        "tierId": 48
+      },
+      {
+        "eventId": 49,
+        "tierId": 49
+      },
+      {
+        "eventId": 50,
+        "tierId": 50
+      },
+      {
+        "eventId": 51,
+        "tierId": 51
+      },
+      {
+        "eventId": 52,
+        "tierId": 52
+      },
+      {
+        "eventId": 53,
+        "tierId": 53
+      },
+      {
+        "eventId": 54,
+        "tierId": 54
+      },
+      {
+        "eventId": 55,
+        "tierId": 55
+      },
+      {
+        "eventId": 56,
+        "tierId": 56
+      },
+      {
+        "eventId": 57,
+        "tierId": 57
+      },
+      {
+        "eventId": 58,
+        "tierId": 58
+      },
+      {
+        "eventId": 59,
+        "tierId": 59
+      },
+      {
+        "eventId": 60,
+        "tierId": 60
+      },
+      {
+        "eventId": 61,
+        "tierId": 61
+      },
+      {
+        "tierId": 62,
+        "eventId": 62
+      },
+      {
+        "eventId": 63,
+        "tierId": 63
+      },
+      {
+        "eventId": 64,
+        "tierId": 64
+      },
+      {
+        "eventId": 65,
+        "tierId": 65
+      },
+      {
+        "eventId": 66,
+        "tierId": 66
+      },
+      {
+        "eventId": 67,
+        "tierId": 67
+      },
+      {
+        "eventId": 68,
+        "tierId": 68
+      },
+      {
+        "eventId": 69,
+        "tierId": 69
+      },
+      {
+        "eventId": 70,
+        "tierId": 70
+      },
+      {
+        "eventId": 71,
+        "tierId": 71
+      },
+      {
+        "eventId": 72,
+        "tierId": 72
+      },
+      {
+        "eventId": 73,
+        "tierId": 73
+      },
+      {
+        "eventId": 74,
+        "tierId": 74
+      },
+      {
+        "eventId": 75,
+        "tierId": 75
+      },
+      {
+        "eventId": 76,
+        "tierId": 76
+      },
+      {
+        "eventId": 77,
+        "tierId": 77
+      },
+      {
+        "eventId": 78,
+        "tierId": 78
+      },
+      {
+        "eventId": 79,
+        "tierId": 79
+      },
+      {
+        "tierId": 80,
+        "eventId": 80
+      },
+      {
+        "eventId": 81,
+        "tierId": 81
+      },
+      {
+        "eventId": 82,
+        "tierId": 82
+      },
+      {
+        "tierId": 83,
+        "eventId": 83
+      },
+      {
+        "eventId": 84,
+        "tierId": 84
+      },
+      {
+        "tierId": 85,
+        "eventId": 85
+      },
+      {
+        "eventId": 86,
+        "tierId": 86
+      },
+      {
+        "eventId": 87,
+        "tierId": 87
+      },
+      {
+        "eventId": 88,
+        "tierId": 88
+      },
+      {
+        "eventId": 89,
+        "tierId": 89
+      },
+      {
+        "eventId": 90,
+        "tierId": 90
+      },
+      {
+        "eventId": 91,
+        "tierId": 91
+      },
+      {
+        "eventId": 92,
+        "tierId": 92
+      },
+      {
+        "eventId": 93,
+        "tierId": 93
+      },
+      {
+        "eventId": 94,
+        "tierId": 94
+      },
+      {
+        "eventId": 95,
+        "tierId": 95
+      },
+      {
+        "eventId": 96,
+        "tierId": 96
+      },
+      {
+        "eventId": 97,
+        "tierId": 97
+      },
+      {
+        "eventId": 98,
+        "tierId": 98
+      },
+      {
+        "eventId": 99,
+        "tierId": 99
+      },
+      {
+        "eventId": 100,
+        "tierId": 100
+      },
+      {
+        "eventId": 101,
+        "tierId": 101
+      }
+    ]
+  },
+  "root_group": {
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [],
+    "name": "",
+    "path": ""
+  }
+}

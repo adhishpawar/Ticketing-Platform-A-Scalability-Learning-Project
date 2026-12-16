@@ -19,9 +19,14 @@ import { check, sleep } from 'k6';
 import exec from 'k6/execution';
 import { Counter } from 'k6/metrics';
 import { SharedArray } from 'k6/data';
+import encoding from 'k6/encoding';
 
 const BASE_URL = __ENV.BASE_URL || 'http://app:8080';
 const SEED_BOOKINGS = parseInt(__ENV.SEED_BOOKINGS || '0', 10);
+// Seeded customers are customer1@example.com .. customer<CUSTOMERS>@example.com, one shared password;
+// seeded booking n belongs to customer 1 + (n-1) % CUSTOMERS (seed-stage2.sql).
+const CUSTOMERS = parseInt(__ENV.CUSTOMERS || '0', 10);
+const PASSWORD = __ENV.LOADTEST_PASSWORD || '';
 const VUS = parseInt(__ENV.VUS || '50', 10);
 const MEAN_THINK_SECONDS = 10;
 const RAMP_S = parseInt(__ENV.RAMP_S || '60', 10);
@@ -95,6 +100,7 @@ export const options = {
 export function setup() {
   if (!events.length || !venues.length) throw new Error('setup: targets.json has no events or venues');
   if (SEED_BOOKINGS <= 0) throw new Error('setup: SEED_BOOKINGS must be set');
+  if (CUSTOMERS <= 0 || !PASSWORD) throw new Error('setup: CUSTOMERS and LOADTEST_PASSWORD must be set');
 }
 
 // mulberry32: small deterministic PRNG.
@@ -136,6 +142,11 @@ function seededReference(n) {
   return reference;
 }
 
+// HTTP Basic header for seeded customer <id>. The server checks a BCrypt hash on every request.
+function basicAuth(customerId) {
+  return 'Basic ' + encoding.b64encode(`customer${customerId}@example.com:${PASSWORD}`);
+}
+
 function randomPage() {
   return random() < 0.7 ? 0 : 1 + pickInt(3);
 }
@@ -160,14 +171,10 @@ const actions = {
     const event = events[pickInt(events.length)];
     const tierId = event.tiers[pickInt(event.tiers.length)];
     const quantity = pickWeighted(QUANTITY_WEIGHTS, (q) => q[1])[0];
-    const payload = JSON.stringify({
-      tierId,
-      customerName: `Load User ${exec.vu.idInTest}`,
-      customerEmail: `load${exec.vu.idInTest}@example.com`,
-      quantity,
-    });
+    const payload = JSON.stringify({ tierId, quantity });
+    const customerId = 1 + (exec.vu.idInTest - 1) % CUSTOMERS;   // each VU is one signed-in customer
     const res = http.post(`${BASE_URL}/api/events/${event.id}/bookings`, payload, {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: basicAuth(customerId) },
       tags: { name: 'POST /api/events/{id}/bookings' },
       // 409 (tier sold out) is a business outcome, not a failed request; counted separately.
       responseCallback: http.expectedStatuses(201, 409),
@@ -176,8 +183,10 @@ const actions = {
     check(res, { 'book 201': (r) => r.status === 201 });
   },
   viewBooking() {
-    const reference = seededReference(1 + pickInt(SEED_BOOKINGS));
-    const res = http.get(`${BASE_URL}/api/bookings/${reference}`, { tags: { name: 'GET /api/bookings/{reference}' } });
+    const n = 1 + pickInt(SEED_BOOKINGS);
+    const owner = 1 + (n - 1) % CUSTOMERS;   // only the owner may view a booking
+    const res = http.get(`${BASE_URL}/api/bookings/${seededReference(n)}`,
+      { headers: { Authorization: basicAuth(owner) }, tags: { name: 'GET /api/bookings/{reference}' } });
     check(res, { 'booking 200': (r) => r.status === 200 });
   },
 };

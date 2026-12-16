@@ -111,6 +111,7 @@ client = {
     "failed_rate": k6_values("http_req_failed{scenario:steady}").get("rate"),
     "checks_rate": k6_values("checks{scenario:steady}").get("rate"),
     "booking_conflicts": k6_values("booking_conflicts{scenario:steady}").get("count", 0),
+    "warmup_requests": k6_values("http_reqs{scenario:warmup}").get("count"),
     "endpoints": {e: k6_values(f"http_req_duration{{scenario:steady,name:{e}}}") for e in ENDPOINTS},
 }
 
@@ -145,6 +146,10 @@ validity = {
     "k6_cpu_max_below_70pct_of_2_cpus": k6_container is not None and k6_container["max_pct"] < 140,
     "invariants_hold": invariant_violations == 0,
 }
+# Stage 3: a step run may ask for a minimum number of warm-up requests (Stage 2 observation O3).
+min_warmup = int(env.get("min_warmup_requests", 0) or 0)
+if min_warmup:
+    validity[f"warmup_at_least_{min_warmup}_requests"] = (client["warmup_requests"] or 0) >= min_warmup
 
 summary = {"run": env.get("run_id"), "window_s": window, "client": client, "server": server,
            "containers": container_cpu, "postgres_activity_max": pg, "invariant_violations": invariant_violations,

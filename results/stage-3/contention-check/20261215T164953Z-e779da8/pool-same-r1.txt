@@ -1,0 +1,5 @@
+hikaricp_connections_acquire_seconds_max{pool="HikariPool-1"} 2.574927168
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+hikaricp_connections_usage_seconds_max{pool="HikariPool-1"} 2.198
+tomcat_threads_busy_threads{name="http-nio-8080"} 0.0

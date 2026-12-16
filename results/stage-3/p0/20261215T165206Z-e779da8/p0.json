@@ -1,0 +1,76 @@
+{
+  "steps": [
+    {
+      "vus": 10,
+      "rps": 784.9,
+      "valid": true,
+      "limiting": "app",
+      "limiting_pct": 94.92333333333333,
+      "k6_pct": 23.62,
+      "app_pct": 94.92333333333333,
+      "postgres_pct": 4.7175
+    },
+    {
+      "vus": 25,
+      "rps": 3091.866666666667,
+      "valid": true,
+      "limiting": "app",
+      "limiting_pct": 91.52083333333333,
+      "k6_pct": 40.03333333333333,
+      "app_pct": 91.52083333333333,
+      "postgres_pct": 9.8
+    },
+    {
+      "vus": 50,
+      "rps": 5322.366666666667,
+      "valid": true,
+      "limiting": "app",
+      "limiting_pct": 92.32666666666667,
+      "k6_pct": 55.20916666666666,
+      "app_pct": 92.32666666666667,
+      "postgres_pct": 13.971666666666668
+    },
+    {
+      "vus": 100,
+      "rps": 4588.3,
+      "valid": true,
+      "limiting": "app",
+      "limiting_pct": 92.98,
+      "k6_pct": 57.654,
+      "app_pct": 92.98,
+      "postgres_pct": 15.193999999999999
+    },
+    {
+      "vus": 200,
+      "rps": 4606.766666666666,
+      "valid": true,
+      "limiting": "app",
+      "limiting_pct": 94.945,
+      "k6_pct": 51.03300000000001,
+      "app_pct": 94.945,
+      "postgres_pct": 12.483
+    },
+    {
+      "vus": 400,
+      "rps": 3935.733333333333,
+      "valid": true,
+      "limiting": "app",
+      "limiting_pct": 91.16083333333333,
+      "k6_pct": 60.89583333333333,
+      "app_pct": 91.16083333333333,
+      "postgres_pct": 11.935
+    },
+    {
+      "vus": 800,
+      "rps": 4260.2,
+      "valid": true,
+      "limiting": "app",
+      "limiting_pct": 92.265,
+      "k6_pct": 54.01583333333333,
+      "app_pct": 92.265,
+      "postgres_pct": 12.151666666666667
+    }
+  ],
+  "highest_valid_vus": 800,
+  "calibration": "**Calibration: ceiling about 5322 req/s at 50 VUs, limited by the `app` container (92 % of its 2 CPUs).**"
+}
